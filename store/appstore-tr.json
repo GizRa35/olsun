@@ -1,0 +1,22 @@
+{
+  "locale": "tr",
+  "name": "Olsun: Hayal Panosu 2027",
+  "subtitle": "Hedef, Olumlama ve Widget",
+  "promotionalText": "2027 hayallerini panona as. Attığın her küçük adımda fotoğrafların renklenir. Ana ekranına koy, her gün gör.",
+  "keywords": "vizyon,vision,board,kolaj,manifest,dilek,günlük,motivasyon,alışkanlık,niyet,ilham,pano,defter",
+  "description": "Hayal panoları genelde bir kez yapılır, sonra unutulur. Olsun'daki pano seninle birlikte değişir.\n\nHer hayalin bir fotoğrafı, her fotoğrafın arkasında küçük adımları var. İlk gün fotoğraf soluktur. Bir adımı tamamladığında polaroid gibi renklenmeye başlar.\n\nİLK PANON BİR DAKİKADA HAZIR\nKariyer, seyahat, sağlık, ev, aşk, para ve 2027 hedefleri için hazır hayaller ve şablonlar seni bekliyor. İstersen kendi fotoğraflarını ekle, boş bir panodan başla.\n\nKOLAJINI İSTEDİĞİN GİBİ SÜSLE\nPolaroid çerçeveler, renkli bantlar, çıkartmalar, el yazısı ve farklı yazı tipleri. Serbest yerleştir ya da ızgara düzeni seç.\n\nFOTOĞRAFIN ARKASINI ÇEVİR\nBu hayali neden istediğini yaz. Küçük adımlarını ekle. Olumlamanı kendi sesinle kaydet, sonra kendini dinle.\n\nBİR DAKİKALIK ODAK\nFotoğrafların, olumlamaların ve sakin bir müzik. Güne başlamadan ya da uyumadan önce panonu izle.\n\nHER GÜN GÖZÜNÜN ÖNÜNDE\nGünün hayalini ya da bütün panonu ana ekranına koy. İstersen rastgele bir saatte küçük bir hatırlatma gelsin.\n\nGERÇEKLEŞTİ!\nHayalin gerçek olunca damgasını vur. Damgalı fotoğrafın Başarılarım'da saklanır.\n\nPAYLAŞ\nHikâye, Pinterest, kare ya da duvar kâğıdı boyutunda dışa aktar.\n\nGİZLİ\nÜyelik yok. Panoların, notların ve ses kayıtların telefonunda kalır.\n\nOLSUN PRO\n• Sınırsız pano\n• Müzikli 1 dakikalık video\n• Bütün şablonlar, yazı tipleri ve çıkartmalar\n• Panolarını iCloud ya da Drive'a yedekleme\nAylık ve yıllık seçenekler var. Reklam izleyerek Pro'yu 24 saat deneyebilirsin.\n\nAbonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Mağaza hesabından yönetebilir ve iptal edebilirsin.\n\nDestek: gizem_kiraz35@hotmail.com\nKullanım koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+  "privacyPolicyUrl": "https://gizra35.github.io/foodlens-legal/olsun-gizlilik.html",
+  "supportUrl": "https://gizra35.github.io",
+  "marketingUrl": "https://gizra35.github.io",
+  "copyright": "2026 Gizem Kiraz Kaya",
+  "primaryCategory": "LIFESTYLE",
+  "secondaryCategory": "PRODUCTIVITY",
+  "territories": [],
+  "review": {
+    "contactFirstName": "Gizem",
+    "contactLastName": "Kiraz Kaya",
+    "contactEmail": "gizem_kiraz35@hotmail.com",
+    "demoAccountRequired": false,
+    "notes": "PURPOSE: Olsun is a vision board app. Users pin photos of their goals, add small steps to each one, and photos gain color as steps are completed. No account and no server; all content stays on the device.\n\nHOW TO TEST: No login. Tap \"Make my board\", choose a few dreams, tap \"Pin to my board\". Tap a photo to open its card; tap a step to complete it. \"It happened\" stamps the goal. \"Focus\" plays a 1-minute slideshow. \"Share\" exports an image; the video export is a Pro feature.\n\nMICROPHONE: Only used when the user taps \"Record in your voice\" on a goal card. The recording stays on the device.\nPHOTOS: The system photo picker is used; the app has no access to the whole library.\nWIDGETS: \"Dream of the day\" and \"My board\".\nNOTIFICATIONS: Optional local reminders, scheduled on the device.\n\nMONETIZATION: Free: 1 board. Pro: auto-renewable subscriptions olsun_aylik (monthly) and olsun_yillik (yearly). Restore, terms (Apple standard EULA) and privacy links are on the Pro screen. An optional rewarded ad (Google AdMob, non-personalized, no tracking, no ATT prompt) unlocks Pro for 24 hours. There are no banners.\n\nRIGHTS: All illustrations, stickers and music are original work made for this app."
+  }
+}
