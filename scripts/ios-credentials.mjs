@@ -9,8 +9,8 @@ import { execFileSync } from 'node:child_process';
 const KEY_PATH = process.env.EXPO_ASC_API_KEY_PATH;
 const KEY_ID = process.env.EXPO_ASC_KEY_ID;
 const ISSUER = process.env.EXPO_ASC_ISSUER_ID;
-const BUNDLE = process.env.BUNDLE_ID || 'com.gizra35.ninni';
-const PROFILE_NAME = 'Ninni App Store (CI)';
+const BUNDLE = process.env.BUNDLE_ID || 'com.gizra35.olsun';
+const PROFILE_NAME = 'Olsun App Store (CI)';
 const DIR = 'credentials';
 const ENC = `${DIR}/ios.enc`;
 const API = 'https://api.appstoreconnect.apple.com/v1';
@@ -116,7 +116,8 @@ fs.writeFileSync(`${DIR}/dist.p12`, Buffer.from(state.p12, 'base64'));
 
 // 3-5) Her hedef (uygulama + widget) için uygulama kimliği, yetenekler ve App Store profili
 const TARGETS = [
-  { target: 'Ninni', bundle: BUNDLE, name: 'Ninni', profile: PROFILE_NAME, push: true, health: false },
+  { target: 'Olsun', bundle: BUNDLE, name: 'Olsun', profile: PROFILE_NAME, push: true, groups: true },
+  { target: 'ExpoWidgetsTarget', bundle: `${BUNDLE}.widgets`, name: 'Olsun Widget', profile: 'Olsun Widget App Store (CI)', push: false, groups: true },
 ];
 
 const creds = {};
@@ -146,18 +147,19 @@ for (const t of TARGETS) {
     }
   }
 
-  if (t.health) {
-    // Uyku verisi için "HealthKit" yeteneği açık olmalı
+  if (t.groups) {
+    // Widget ile uygulama aynı klasörü paylaşır (App Groups). Grubun kendisi (group.com.gizra35.olsun)
+    // API ile oluşturulamaz: developer.apple.com > Identifiers bölümünde bir kez oluşturulup iki kimliğe de seçilir.
     const caps = await api('GET', `/bundleIds/${bundle.id}/bundleIdCapabilities`);
-    if (!(caps?.data || []).some((c) => c.attributes.capabilityType === 'HEALTHKIT')) {
+    if (!(caps?.data || []).some((c) => c.attributes.capabilityType === 'APP_GROUPS')) {
       await api('POST', '/bundleIdCapabilities', {
         data: {
           type: 'bundleIdCapabilities',
-          attributes: { capabilityType: 'HEALTHKIT' },
+          attributes: { capabilityType: 'APP_GROUPS' },
           relationships: { bundleId: { data: { type: 'bundleIds', id: bundle.id } } },
         },
       });
-      console.log('HealthKit yeteneği açıldı.');
+      console.log('App Groups yeteneği açıldı:', t.bundle);
     }
   }
 

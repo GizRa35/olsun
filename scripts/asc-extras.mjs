@@ -1,5 +1,5 @@
 // App Store: mağaza görsellerini yükler ve Premium aboneliklerini oluşturur.
-// Görseller: store/screenshots/iphone-*.png  ·  Abonelikler: ninni_haftalik, ninni_yillik (grup: Ninni Premium) · Ömür boyu: ninni_omur_boyu
+// Görseller: store/screenshots/iphone-*.png  ·  Abonelikler: olsun_haftalik, olsun_yillik (grup: Olsun Premium) · Ömür boyu: olsun_omur_boyu
 // Fiyat: ABD temel fiyatından tüm ülkelere eşitlenir, Türkiye için ayrıca TL fiyatı verilir.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -87,20 +87,20 @@ const getAll = async (p) => {
 };
 
 const PLANS = [
-  { sku: 'ninni_yillik', period: 'ONE_YEAR', level: 1, trial: process.env.TRIAL_DURATION || 'THREE_DAYS', usd: Number(process.env.PRICE_YEAR_USD || '24.99'), tl: Number(process.env.PRICE_YEAR_TL || '399.99'),
-    tr: ['Ninni Premium Yıllık', 'Tüm sesler, ağlama algılama, reklamsız. Yıllık.'], en: ['Ninni Premium Yearly', 'All sounds, cry detection, no ads. Yearly.'] },
-  { sku: 'ninni_haftalik', period: 'ONE_WEEK', level: 2, usd: Number(process.env.PRICE_WEEK_USD || '2.99'), tl: Number(process.env.PRICE_WEEK_TL || '49.99'),
-    tr: ['Ninni Premium Haftalık', 'Tüm sesler, ağlama algılama, reklamsız. Haftalık.'], en: ['Ninni Premium Weekly', 'All sounds, cry detection, no ads. Weekly.'] },
+  { sku: 'olsun_yillik', period: 'ONE_YEAR', level: 1, trial: process.env.TRIAL_DURATION || 'THREE_DAYS', usd: Number(process.env.PRICE_YEAR_USD || '24.99'), tl: Number(process.env.PRICE_YEAR_TL || '399.99'),
+    tr: ['Olsun Premium Yıllık', 'Tüm sesler, ağlama algılama, reklamsız. Yıllık.'], en: ['Olsun Premium Yearly', 'All sounds, cry detection, no ads. Yearly.'] },
+  { sku: 'olsun_haftalik', period: 'ONE_WEEK', level: 2, usd: Number(process.env.PRICE_WEEK_USD || '2.99'), tl: Number(process.env.PRICE_WEEK_TL || '49.99'),
+    tr: ['Olsun Premium Haftalık', 'Tüm sesler, ağlama algılama, reklamsız. Haftalık.'], en: ['Olsun Premium Weekly', 'All sounds, cry detection, no ads. Weekly.'] },
 ];
 
 let groupId = null;
-await step('Abonelik grubu (Ninni Premium)', async () => {
+await step('Abonelik grubu (Olsun Premium)', async () => {
   const groups = await api('GET', `/apps/${APP_ID}/subscriptionGroups?limit=50`);
-  const g = groups.data.find((x) => x.attributes.referenceName === 'Ninni Premium');
+  const g = groups.data.find((x) => x.attributes.referenceName === 'Olsun Premium');
   if (g) { groupId = g.id; return 'zaten var'; }
-  groupId = (await api('POST', '/subscriptionGroups', { data: { type: 'subscriptionGroups', attributes: { referenceName: 'Ninni Premium' },
+  groupId = (await api('POST', '/subscriptionGroups', { data: { type: 'subscriptionGroups', attributes: { referenceName: 'Olsun Premium' },
     relationships: { app: { data: { type: 'apps', id: APP_ID } } } } })).data.id;
-  for (const [locale, name] of [['tr', 'Ninni Premium'], ['en-US', 'Ninni Premium']]) {
+  for (const [locale, name] of [['tr', 'Olsun Premium'], ['en-US', 'Olsun Premium']]) {
     await api('POST', '/subscriptionGroupLocalizations', { data: { type: 'subscriptionGroupLocalizations', attributes: { locale, name },
       relationships: { subscriptionGroup: { data: { type: 'subscriptionGroups', id: groupId } } } } });
   }
@@ -117,7 +117,7 @@ for (const plan of groupId ? PLANS : []) {
     if (f) { subId = f.id; return 'zaten var'; }
     subId = (await api('POST', '/subscriptions', { data: { type: 'subscriptions',
       attributes: { name: plan.en[0], productId: plan.sku, subscriptionPeriod: plan.period, groupLevel: plan.level, familySharable: false,
-        reviewNote: 'Auto-renewable subscription. Unlocks all 12 sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, and removes ads. Open the app > tap any locked sound (lock icon) or Settings tab > Ninni Premium.' },
+        reviewNote: 'Auto-renewable subscription. Unlocks all 12 sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, and removes ads. Open the app > tap any locked sound (lock icon) or Settings tab > Olsun Premium.' },
       relationships: { group: { data: { type: 'subscriptionGroups', id: groupId } } } } })).data.id;
     return 'oluşturuldu';
   });
@@ -181,14 +181,14 @@ for (const plan of groupId ? PLANS : []) {
 }
 
 let iapId = null;
-const SKU = 'ninni_omur_boyu';
-await step('Ömür boyu ürünü (ninni_omur_boyu)', async () => {
+const SKU = 'olsun_omur_boyu';
+await step('Ömür boyu ürünü (olsun_omur_boyu)', async () => {
   const list = await api('GET', `/v1/apps/${APP_ID}/inAppPurchasesV2?limit=50`);
   const found = list.data.find((p) => p.attributes.productId === SKU);
   if (found) { iapId = found.id; return 'zaten var'; }
   const made = await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases',
-    attributes: { name: 'Ninni Premium Lifetime', productId: SKU, inAppPurchaseType: 'NON_CONSUMABLE', familySharable: false,
-      reviewNote: 'One-time (lifetime) purchase. Same benefits as the subscription: all sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, no ads. Open the app > tap any locked sound or Settings tab > Ninni Premium.' },
+    attributes: { name: 'Olsun Premium Lifetime', productId: SKU, inAppPurchaseType: 'NON_CONSUMABLE', familySharable: false,
+      reviewNote: 'One-time (lifetime) purchase. Same benefits as the subscription: all sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, no ads. Open the app > tap any locked sound or Settings tab > Olsun Premium.' },
     relationships: { app: { data: { type: 'apps', id: APP_ID } } } } });
   iapId = made.data.id;
   return 'oluşturuldu';
@@ -198,11 +198,11 @@ if (iapId) {
   await step('Ömür boyu: Türkçe/İngilizce ad ve açıklama', async () => {
     const ex = await api('GET', `/v2/inAppPurchases/${iapId}/inAppPurchaseLocalizations`);
     if (!ex.data.some((l) => l.attributes.locale === 'en-US')) await api('POST', '/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
-      attributes: { locale: 'en-US', name: 'Ninni Premium Lifetime', description: 'All sounds, cry detection, no ads. One-time.' },
+      attributes: { locale: 'en-US', name: 'Olsun Premium Lifetime', description: 'All sounds, cry detection, no ads. One-time.' },
       relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iapId } } } } });
     if (ex.data.some((l) => l.attributes.locale === 'tr')) return 'zaten var';
     await api('POST', '/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
-      attributes: { locale: 'tr', name: 'Ninni Premium Ömür Boyu', description: 'Tüm sesler, ağlama algılama, reklamsız. Tek sefer.' },
+      attributes: { locale: 'tr', name: 'Olsun Premium Ömür Boyu', description: 'Tüm sesler, ağlama algılama, reklamsız. Tek sefer.' },
       relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iapId } } } } });
   });
   await step('Ömür boyu: fiyat', async () => {
