@@ -2,6 +2,8 @@
 name: Deneme derlemesi
 
 on:
+  push:
+    branches: ['deneme-*']
   workflow_dispatch:
     inputs:
       platform:
@@ -13,7 +15,7 @@ env:
 
 jobs:
   android:
-    if: inputs.platform != 'ios'
+    if: github.ref_name == 'deneme-android' || inputs.platform == 'android' || inputs.platform == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -51,7 +53,7 @@ jobs:
         with: { name: olsun-android-ekran, path: shots, if-no-files-found: ignore }
 
   ios:
-    if: inputs.platform != 'android'
+    if: github.ref_name == 'deneme-ios' || inputs.platform == 'ios' || inputs.platform == 'all'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:

@@ -81,7 +81,7 @@
         {
           "photosPermission": "Olsun uses the photos you choose on your vision board. They stay on your phone.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "The microphone is used only when you record an affirmation in your own voice. Recordings stay on your phone."
         }
       ],
       "expo-localization",
@@ -163,7 +163,8 @@
       [
         "./plugins/android-label",
         "Olsun"
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {}
