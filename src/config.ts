@@ -14,7 +14,7 @@ export const REWARDED_ID = __DEV__ || !REWARDED[os] ? TEST[os] : REWARDED[os];
 export const FREE_BOARDS = 1;
 export const REWARD_HOURS = 24;
 
-/** Stok fotoğraf arama aracısı (Pexels anahtarı sunucuda gizli kalır). Boşsa arama gizlenir. */
+/** Stok fotoğraf arama aracısı (Pixabay anahtarı sunucuda gizli kalır). Boşsa arama gizlenir. */
 export const STOCK_URL = '';
 
 export const SUPPORT_EMAIL = 'gizem_kiraz35@hotmail.com';

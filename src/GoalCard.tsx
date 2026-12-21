@@ -119,7 +119,7 @@ export function GoalCard({ boardId, itemId, onClose, onShare }: { boardId: strin
                       <T kind="hand" style={{ fontSize: 36, textAlign: 'center' }} numberOfLines={2}>{goal.title || photo.caption || L('Bu hayalin adı ne?', 'Name this dream')}</T>
                       {goal.affirmation ? <T style={{ textAlign: 'center', color: C.ink2 }}>{goal.affirmation}</T> : null}
                       {photo.credit ? (
-                        <Pressable onPress={() => Linking.openURL(photo.credit!.url)} accessibilityRole="link"><T kind="small" style={{ fontSize: 12 }}>{L(`Fotoğraf: ${photo.credit.name}, Pexels`, `Photo: ${photo.credit.name}, Pexels`)}</T></Pressable>
+                        <Pressable onPress={() => Linking.openURL(photo.credit!.url)} accessibilityRole="link"><T kind="small" style={{ fontSize: 12 }}>{L(`Fotoğraf: ${photo.credit.name}, Pixabay`, `Photo: ${photo.credit.name}, Pixabay`)}</T></Pressable>
                       ) : null}
                     </View>
                     {goal.achievedAt ? <Animated.View style={[st.stamp, stampStyle]}><Stamp size={cw * 0.72} at={goal.achievedAt} /></Animated.View> : null}

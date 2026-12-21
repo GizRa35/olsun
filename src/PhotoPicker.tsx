@@ -82,8 +82,8 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
                   ))}
                 </View>
                 <Btn kind="light" label={L('Daha fazla', 'More')} onPress={() => search(last.current, true)} />
-                <Pressable onPress={() => Linking.openURL('https://www.pexels.com')} accessibilityRole="link">
-                  <T kind="small" style={{ textAlign: 'center', textDecorationLine: 'underline' }}>{L('Fotoğraflar Pexels’ten', 'Photos provided by Pexels')}</T>
+                <Pressable onPress={() => Linking.openURL('https://pixabay.com')} accessibilityRole="link">
+                  <T kind="small" style={{ textAlign: 'center', textDecorationLine: 'underline' }}>{L('Fotoğraflar Pixabay’den', 'Photos from Pixabay')}</T>
                 </Pressable>
               </>
             )}
