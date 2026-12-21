@@ -1,0 +1,13 @@
+OLSUN tur basladi
+OLSUN ekran pano
+OLSUN widget tamam file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/
+OLSUN widget tamam file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/
+OLSUN ekran kart
+OLSUN ekran duzenle
+OLSUN widget tamam file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/
+OLSUN ekran odak
+OLSUN ekran bugun
+OLSUN ekran basari
+OLSUN ekran ayar
+OLSUN ekran paylas
+OLSUN video tamam 78618 file:///data/user/0/com.gizra35.olsun/cache/olsun-dfdtg6o6mxxm4q83.mp4

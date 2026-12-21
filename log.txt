@@ -1,0 +1,80 @@
+12-21 18:29:56.352  5143  5143 D AndroidRuntime: Shutting down VM
+12-21 18:30:00.845  5191  5191 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:00.850  5191  5191 I AndroidRuntime: Using default boot image
+12-21 18:30:00.850  5191  5191 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:00.979  5191  5191 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:02.053  5191  5191 D AndroidRuntime: Shutting down VM
+12-21 18:30:07.069  5299  5299 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:07.080  5299  5299 I AndroidRuntime: Using default boot image
+12-21 18:30:07.080  5299  5299 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:07.225  5299  5299 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:08.329  3280  3395 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:30:09.521  5299  5299 D AndroidRuntime: Shutting down VM
+12-21 18:30:14.895  5434  5434 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:14.908  5434  5434 I AndroidRuntime: Using default boot image
+12-21 18:30:14.908  5434  5434 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:15.226  5434  5434 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:16.367  5434  5434 D AndroidRuntime: Shutting down VM
+12-21 18:30:19.998  5596  5596 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:20.008  5596  5596 I AndroidRuntime: Using default boot image
+12-21 18:30:20.008  5596  5596 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:20.278  5596  5596 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:21.629  5596  5596 D AndroidRuntime: Shutting down VM
+12-21 18:30:21.993  3280  3395 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:30:25.443  5691  5691 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:25.452  5691  5691 I AndroidRuntime: Using default boot image
+12-21 18:30:25.452  5691  5691 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:25.592  5691  5691 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:26.769  5691  5691 D AndroidRuntime: Shutting down VM
+12-21 18:30:34.958  3280  3395 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:30:35.522  5804  5804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:35.530  5804  5804 I AndroidRuntime: Using default boot image
+12-21 18:30:35.530  5804  5804 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:35.730  5804  5804 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:36.992  5804  5804 D AndroidRuntime: Shutting down VM
+12-21 18:30:37.917  3280  3395 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:30:40.166  5841  5841 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:40.171  5841  5841 I AndroidRuntime: Using default boot image
+12-21 18:30:40.172  5841  5841 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:40.302  5841  5841 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:41.570  5841  5841 D AndroidRuntime: Shutting down VM
+12-21 18:30:45.207  5928  5928 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:45.213  5928  5928 I AndroidRuntime: Using default boot image
+12-21 18:30:45.213  5928  5928 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:45.347  5928  5928 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:46.522  5928  5928 D AndroidRuntime: Shutting down VM
+12-21 18:30:47.178  3280  3395 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:30:49.677  6254  6254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:30:49.687  6254  6254 I AndroidRuntime: Using default boot image
+12-21 18:30:49.687  6254  6254 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:30:49.901  6254  6254 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:30:51.008  6254  6254 D AndroidRuntime: Shutting down VM
+12-21 18:31:05.512  6415  6415 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:31:05.525  6415  6415 I AndroidRuntime: Using default boot image
+12-21 18:31:05.525  6415  6415 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:31:05.865  6415  6415 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:31:16.184  6415  6415 D AndroidRuntime: Shutting down VM
+12-21 18:31:17.516  6493  6493 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:31:17.522  6493  6493 I AndroidRuntime: Using default boot image
+12-21 18:31:17.522  6493  6493 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:31:18.067  6493  6493 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:31:28.201  6493  6493 D AndroidRuntime: Shutting down VM
+12-21 18:31:34.472  6569  6569 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-21 18:31:34.482  6569  6569 I AndroidRuntime: Using default boot image
+12-21 18:31:34.482  6569  6569 I AndroidRuntime: Leaving lock profiling enabled
+12-21 18:31:34.943  6569  6569 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-21 18:31:45.182  6569  6569 D AndroidRuntime: Shutting down VM
+12-21 18:31:56.316  6655  6696 I ReactNativeJS: Running "main"
+12-21 18:31:56.382  6655  6696 I ReactNativeJS: OLSUN tur basladi
+12-21 18:31:58.497  6655  6696 I ReactNativeJS: OLSUN ekran pano
+12-21 18:32:00.115  6655  6696 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:32:02.909  6655  6696 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:32:05.521  6655  6696 I ReactNativeJS: OLSUN ekran kart
+12-21 18:32:13.470  6655  6696 I ReactNativeJS: OLSUN ekran duzenle
+12-21 18:32:18.328  6655  6696 I ReactNativeJS: 'OLSUN widget tamam', 'file:///data/user/0/com.gizra35.olsun/files/ExpoWidgets/'
+12-21 18:32:21.421  6655  6696 I ReactNativeJS: OLSUN ekran odak
+12-21 18:32:29.518  6655  6696 I ReactNativeJS: OLSUN ekran bugun
+12-21 18:32:36.538  6655  6696 I ReactNativeJS: OLSUN ekran basari
+12-21 18:32:43.554  6655  6696 I ReactNativeJS: OLSUN ekran ayar
+12-21 18:32:50.571  6655  6696 I ReactNativeJS: OLSUN ekran paylas
+12-21 18:34:16.206  6655  6696 I ReactNativeJS: 'OLSUN video tamam', 78618, 'file:///data/user/0/com.gizra35.olsun/cache/olsun-dfdtg6o6mxxm4q83.mp4'
