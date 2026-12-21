@@ -1,67 +1,69 @@
-# iPhone sürümünü Expo bulutu yerine GitHub'ın Mac bilgisayarında paketler (Expo kotası harcanmaz)
-# ve App Store Connect'e (TestFlight) yükler.
-name: iPhone'u GitHub'da paketle
+# iPhone sürümünü GitHub'ın Mac bilgisayarında paketler ve TestFlight'a yükler.
+# Tek gizli anahtar: ASC_API_KEY_P8. İmza, uygulama kimlikleri ve App Group, Xcode tarafından Apple anahtarıyla hazırlanır.
+name: TestFlight'a gönder
 
 on:
   workflow_dispatch:
+  push:
+    branches: ['testflight']
+
+permissions:
+  contents: read
 
 jobs:
   ios:
     runs-on: macos-latest
     timeout-minutes: 100
     env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/../asc_api_key.p8
       EXPO_ASC_ISSUER_ID: cef69149-8327-4604-8037-66977262137d
-      EXPO_APPLE_TEAM_ID: 7K8SDL5G3Q
-      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+      TEAM: 7K8SDL5G3Q
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: En yeni Xcode ve OpenSSL'i seç
+        with: { node-version: 22 }
+      - name: En yeni Xcode
         run: |
-          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
-          echo "Xcode: $X"; sudo xcode-select -s "$X"; xcodebuild -version
-          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
-
-      - name: Apple anahtarını dosyaya yaz
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Apple anahtarı
         env:
           ASC_KEY: ${{ secrets.ASC_API_KEY_P8 }}
-        run: printf '%s\n' "$ASC_KEY" > "$EXPO_ASC_API_KEY_PATH"
-
-      - name: Apple anahtarının kimliğini bul
-        run: node scripts/asc-find-key.mjs
-
-      - name: Paketleri kur
         run: |
-          npm ci
-          npm install -g eas-cli@latest
-
-      - name: Expo projesine bağla
-        run: eas init --non-interactive --force
-
-      - name: iPhone imzalama sertifikası
-        run: node scripts/ios-credentials.mjs
-
-      - name: Paketle (bu Mac'te)
-        env:
-          EAS_NO_VCS: 1
-        run: eas build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/olsun.ipa"
-
-      - name: App Store Connect'e yükle (TestFlight)
+          test -n "$ASC_KEY" || { echo "::error::ASC_API_KEY_P8 eklenmemiş"; exit 1; }
+          printf '%s\n' "$ASC_KEY" > "$EXPO_ASC_API_KEY_PATH"
+          node scripts/asc-find-key.mjs
+          # Anahtarı Xcode'un okuyacağı düzgün biçime getir
+          node -e "const fs=require('fs'),p=process.env.EXPO_ASC_API_KEY_PATH;const b=fs.readFileSync(p,'utf8').replace(/-----[^-]*-----/g,'').replace(/\\\\n/g,'').replace(/[^A-Za-z0-9+\/=]/g,'');fs.writeFileSync(p,'-----BEGIN PRIVATE KEY-----\n'+b.match(/.{1,64}/g).join('\n')+'\n-----END PRIVATE KEY-----\n')"
+      - run: npm ci
+      - name: Sürüm numarası
+        run: node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json'));a.expo.ios.buildNumber='${{ github.run_number }}';fs.writeFileSync('app.json',JSON.stringify(a,null,2))"
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cd ios && pod install
+      - name: Arşivle
         run: |
-          mkdir -p ~/private_keys
-          cp "$EXPO_ASC_API_KEY_PATH" ~/private_keys/AuthKey_${EXPO_ASC_KEY_ID}.p8
-          xcrun altool --upload-app -f "$RUNNER_TEMP/olsun.ipa" -t ios --apiKey "$EXPO_ASC_KEY_ID" --apiIssuer "$EXPO_ASC_ISSUER_ID"
-
-      - name: Paketi sakla
+          cd ios && set -o pipefail
+          xcodebuild -workspace Olsun.xcworkspace -scheme Olsun -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Olsun.xcarchive" archive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            -allowProvisioningUpdates -authenticationKeyPath "$(cd ../.. && pwd)/asc_api_key.p8" \
+            -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID" > build.log 2>&1 \
+            || { grep -E "error:|requires a|No profiles|not found" build.log | sort -u | head -40; tail -30 build.log; exit 1; }
+      - name: TestFlight'a yükle
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Olsun.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" \
+            -allowProvisioningUpdates -authenticationKeyPath "$(cd .. && pwd)/asc_api_key.p8" \
+            -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID"
+      - name: Anahtarı sil
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: olsun-ios
-          path: ${{ runner.temp }}/olsun.ipa
-          if-no-files-found: ignore
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"
