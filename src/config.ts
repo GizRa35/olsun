@@ -22,4 +22,4 @@ export const STOCK_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 export const SUPPORT_EMAIL = 'gizem_kiraz35@hotmail.com';
 export const PRIVACY_URL = 'https://gizra35.github.io/foodlens-legal/olsun-gizlilik.html';
-export const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+export const TERMS_URL = os === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://play.google.com/about/play-terms/';
