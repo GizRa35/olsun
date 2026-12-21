@@ -1,4 +1,7 @@
 {
-  "NSMicrophoneUsageDescription": "Mikrofon yalnızca kendi sesinle olumlama kaydederken kullanılır. Kayıtlar telefonunda kalır.",
-  "NSPhotoLibraryUsageDescription": "Seçtiğin fotoğraflar hayal panonda kullanılır. Telefonunda kalır."
+  "ios": {
+    "CFBundleDisplayName": "Olsun",
+    "NSMicrophoneUsageDescription": "Mikrofon yalnızca kendi sesinle olumlama kaydederken kullanılır. Kayıtlar telefonunda kalır.",
+    "NSPhotoLibraryUsageDescription": "Seçtiğin fotoğraflar hayal panonda kullanılır. Telefonunda kalır."
+  }
 }

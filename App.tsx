@@ -11,7 +11,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, View } from 'react-native';
+import { AppState, Linking, Platform, Pressable, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -34,7 +34,7 @@ import { SettingsTab } from './src/SettingsTab';
 import { makeVideo, ShareSheet } from './src/ShareSheet';
 import { getState, loadState, onChange, useStore } from './src/store';
 import { C, F } from './src/theme';
-import { buildBoard, TEMPLATES } from './src/templates';
+import { runTour } from './src/deneme';
 import { TodayTab } from './src/TodayTab';
 import type { Board } from './src/types';
 import { T, tap } from './src/ui';
@@ -85,14 +85,6 @@ export default function App() {
       setGoal({ boardId, itemId });
     };
     const handleUrl = (u?: string | null) => {
-      if (process.env.EXPO_PUBLIC_DENEME === '1' && u?.includes('deneme-video')) {
-        // yalnızca deneme derlemesi: videoyu ve widget görsellerini üretip sonucu günlüğe yazar
-        const t0 = Date.now();
-        const s = getState();
-        const b = s.boards[0] ?? buildBoard(TEMPLATES[0]);
-        makeVideo(b, true, () => {}).then((r) => console.log('OLSUN video tamam', Date.now() - t0, r), (e) => console.log('OLSUN video HATA', String(e)));
-        return;
-      }
       const m = u?.match(/^olsun:\/\/hedef\/([a-z0-9]+)\/([a-z0-9]+)$/);
       if (m) openGoal(m[1], m[2]);
     };
@@ -106,7 +98,12 @@ export default function App() {
       reschedule();
       setTimeout(syncWidgets, 1500);
       offNotif = onOpenGoal(openGoal);
-      handleUrl(await Linking.getInitialURL());
+      const first = await Linking.getInitialURL();
+      handleUrl(first);
+      if (process.env.EXPO_PUBLIC_DENEME === '1' && (Platform.OS === 'ios' || first?.includes('tur'))) {
+        const b = () => getState().boards[0];
+        runTour({ tab: setTab, goal: setGoal, edit: (on) => setEdit(on ? b() : null), focus: (on) => setFocus(on ? b() : null), share: (on) => setShare(on ? { id: b().id, start: 'image' } : null), video: () => makeVideo(b(), true, () => {}) });
+      }
       let sig = JSON.stringify([s.boards, s.focus]);
       // hedefler değişince bildirim ve widget birkaç saniye sonra yenilenir
       off = onChange(() => {

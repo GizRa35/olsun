@@ -1,4 +1,7 @@
 {
-  "NSMicrophoneUsageDescription": "The microphone is used only when you record an affirmation in your own voice. Recordings stay on your phone.",
-  "NSPhotoLibraryUsageDescription": "Olsun uses the photos you choose on your vision board. They stay on your phone."
+  "ios": {
+    "CFBundleDisplayName": "Olsun",
+    "NSMicrophoneUsageDescription": "The microphone is used only when you record an affirmation in your own voice. Recordings stay on your phone.",
+    "NSPhotoLibraryUsageDescription": "Olsun uses the photos you choose on your vision board. They stay on your phone."
+  }
 }

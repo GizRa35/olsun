@@ -32,8 +32,8 @@ tapt "Sticker" 2; tapt "Sticker kalp" 2; shot cikartma; tapt "Done" 2
 tapt "Focus" 5; shot odak; sleep 5; shot odak2; tapt "Close" 2
 tapt "Today" 2; shot bugun
 tapt "Settings" 2; shot ayar
-# Pro özelliklerini denemek için yalnızca deneme derlemesinde açılan bağlantı
-adb shell am start -a android.intent.action.VIEW -d "olsun://deneme-video" $P >/dev/null; sleep 75; shot video
+adb shell am force-stop $P; adb shell am start -a android.intent.action.VIEW -d "olsun://tur" $P >/dev/null
+for k in $(seq 1 14); do sleep 5; shot tur$k; done; sleep 60; shot tur-son
 adb root; sleep 4
 V=$(adb shell "ls /data/data/$P/cache/*.mp4" | tr -d "\r" | head -1); [ -n "$V" ] && adb pull "$V" shots/video.mp4
 adb pull /data/data/$P/files shots/files >/dev/null 2>&1
