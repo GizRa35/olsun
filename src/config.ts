@@ -1,0 +1,22 @@
+import { Platform } from 'react-native';
+
+// Pro ürünleri (App Store Connect ve Play Console'da aynı kimlikle oluşturulur)
+export const SKU_MONTH = 'olsun_aylik';
+export const SKU_YEAR = 'olsun_yillik';
+export const SUB_SKUS = [SKU_MONTH, SKU_YEAR];
+
+// Google AdMob ödüllü reklam birimleri. Boşsa Google'ın deneme reklamı gösterilir.
+const REWARDED = { ios: '', android: '' };
+const TEST = { ios: 'ca-app-pub-3940256099942544/1712485313', android: 'ca-app-pub-3940256099942544/5224354917' };
+const os = Platform.OS === 'ios' ? 'ios' : 'android';
+export const REWARDED_ID = __DEV__ || !REWARDED[os] ? TEST[os] : REWARDED[os];
+
+export const FREE_BOARDS = 1;
+export const REWARD_HOURS = 24;
+
+/** Stok fotoğraf arama aracısı (Pexels anahtarı sunucuda gizli kalır). Boşsa arama gizlenir. */
+export const STOCK_URL = '';
+
+export const SUPPORT_EMAIL = 'gizem_kiraz35@hotmail.com';
+export const PRIVACY_URL = 'https://gizra35.github.io/foodlens-legal/olsun-gizlilik.html';
+export const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';

@@ -1,0 +1,82 @@
+import type { SceneId } from './scenes';
+
+/** Hazır hedefler: ilk kurulumda ve şablonlarda kullanılır. [Türkçe, İngilizce] */
+type T2 = [string, string];
+export type GoalDef = { id: string; scene: SceneId; area: Area; short: T2; title: T2; steps: T2[]; aff: T2 };
+export type Area = 'seyahat' | 'kariyer' | 'saglik' | 'ev' | 'ask' | 'para' | 'kendim';
+
+export const AREAS: { id: Area; label: T2 }[] = [
+  { id: 'seyahat', label: ['Seyahat', 'Travel'] },
+  { id: 'kariyer', label: ['Kariyer', 'Career'] },
+  { id: 'saglik', label: ['Sağlık', 'Health'] },
+  { id: 'ev', label: ['Ev', 'Home'] },
+  { id: 'ask', label: ['Aşk ve aile', 'Love & family'] },
+  { id: 'para', label: ['Para', 'Money'] },
+  { id: 'kendim', label: ['Kendim', 'Myself'] },
+];
+
+const g = (id: string, scene: SceneId, area: Area, short: T2, title: T2, steps: T2[], aff: T2): GoalDef => ({ id, scene, area, short, title, steps, aff });
+
+export const GOALS: GoalDef[] = [
+  g('deniz', 'deniz', 'seyahat', ['İtalya', 'Italy'], ['İtalya tatili', 'A trip to Italy'],
+    [['Pasaport süresini kontrol et', 'Check the passport date'], ['Hangi ay gideceğini seç', 'Pick the month'], ['Uçuşlara fiyat alarmı kur', 'Set a flight price alert'], ['Kalacak yeri ayırt', 'Book a place to stay']],
+    ['Dünya beni bekliyor.', 'The world is waiting for me.']),
+  g('sehir', 'sehir', 'seyahat', ['Paris', 'Paris'], ['Paris’i görmek', 'Seeing Paris'],
+    [['Vize gerekiyor mu, öğren', 'Find out if you need a visa'], ['Üç günlük bir plan yaz', 'Write a three-day plan'], ['Seyahat bütçesi çıkar', 'Work out a budget']],
+    ['Merak ettiğim yerlere gidiyorum.', 'I go to the places I am curious about.']),
+  g('dag', 'dag', 'seyahat', ['Kamp', 'Camping'], ['Yıldızların altında kamp', 'Camping under the stars'],
+    [['Kamp yerlerini listele', 'List camp sites'], ['Çadır bul ya da ödünç al', 'Find or borrow a tent'], ['Bir hafta sonu seç', 'Choose a weekend']],
+    ['Doğada kendime geliyorum.', 'Nature brings me back to myself.']),
+  g('masa', 'masa', 'kariyer', ['Yeni iş', 'New job'], ['Sevdiğim işte çalışmak', 'A job I love'],
+    [['Özgeçmişini güncelle', 'Update your CV'], ['Üç ilan seç', 'Pick three openings'], ['İlk başvuruyu gönder', 'Send the first application'], ['Mülakata hazırlan', 'Prepare for the interview']],
+    ['Emeğimin karşılığını alıyorum.', 'My work is valued.']),
+  g('dukkan', 'dukkan', 'kariyer', ['Kendi işim', 'My business'], ['Kendi işimi kurmak', 'Starting my own business'],
+    [['Fikrini tek cümleyle yaz', 'Write the idea in one sentence'], ['Beş kişiye sor', 'Ask five people'], ['Küçük bir deneme yap', 'Run a small test'], ['İlk müşteriyi bul', 'Find the first customer']],
+    ['Kendi yolumu kuruyorum.', 'I am building my own way.']),
+  g('sahne', 'sahne', 'kariyer', ['Sahne', 'On stage'], ['Topluluk önünde konuşmak', 'Speaking in public'],
+    [['Anlatacağın konuyu seç', 'Choose your topic'], ['Aynanın karşısında dene', 'Practise in the mirror'], ['Küçük bir gruba anlat', 'Tell a small group']],
+    ['Sesim duyulmaya değer.', 'My voice deserves to be heard.']),
+  g('mezun', 'mezun', 'kariyer', ['Mezuniyet', 'Graduation'], ['Okulumu bitirmek', 'Finishing my degree'],
+    [['Kalan dersleri yaz', 'List the remaining courses'], ['Haftalık çalışma saati koy', 'Set weekly study hours'], ['Bir sınavı geç', 'Pass one exam']],
+    ['Başladığım işi bitiririm.', 'I finish what I start.']),
+  g('kosu', 'kosu', 'saglik', ['10 km', '10K'], ['10 kilometre koşmak', 'Running 10 kilometres'],
+    [['Koşu ayakkabını hazırla', 'Get your shoes ready'], ['Haftada üç gün yürü', 'Walk three days a week'], ['İlk 3 kilometreyi koş', 'Run your first 3K'], ['Bir yarışa kaydol', 'Sign up for a race']],
+    ['Bedenim her gün güçleniyor.', 'My body gets stronger every day.']),
+  g('saglik', 'saglik', 'saglik', ['İyi beslenme', 'Eating well'], ['Kendime iyi bakmak', 'Taking care of myself'],
+    [['Haftalık alışveriş listesi yap', 'Plan a weekly shop'], ['Evde yeni bir tarif dene', 'Cook one new recipe'], ['Bir arkadaşınla yemek yap', 'Cook with a friend']],
+    ['Bedenime özen gösteriyorum.', 'I treat my body with care.']),
+  g('huzur', 'huzur', 'saglik', ['Huzur', 'Calm'], ['Daha sakin bir zihin', 'A calmer mind'],
+    [['Günde beş dakika nefes al', 'Breathe for five minutes a day'], ['Yatmadan telefonu bırak', 'Put the phone away before bed'], ['Haftada bir saat kendine ayır', 'Keep one hour a week for yourself']],
+    ['Şu an, olduğum yerde iyiyim.', 'Right here, right now, I am okay.']),
+  g('ev', 'ev', 'ev', ['Evimiz', 'Our home'], ['Kendi evim', 'A home of my own'],
+    [['Hayalindeki evi üç kelimeyle anlat', 'Describe it in three words'], ['Semtleri gez', 'Visit neighbourhoods'], ['Birikim planı yap', 'Make a savings plan'], ['Kredi koşullarını öğren', 'Learn the loan terms']],
+    ['Kendimi evimde hissedeceğim yer hazır.', 'There is a place that feels like home.']),
+  g('bahce', 'bahce', 'ev', ['Bahçe', 'Garden'], ['Kendi bahçem', 'My own garden'],
+    [['Güneş alan bir köşe seç', 'Pick a sunny corner'], ['İlk tohumları ek', 'Plant the first seeds'], ['Her gün sula', 'Water it every day']],
+    ['Emek verdiğim her şey büyüyor.', 'What I care for grows.']),
+  g('patili', 'patili', 'ev', ['Can dostum', 'My best friend'], ['Bir can sahiplenmek', 'Adopting a pet'],
+    [['Barınakları araştır', 'Look up shelters'], ['Evi hazırla', 'Get the home ready'], ['Tanışmaya git', 'Go and meet them']],
+    ['Kalbimde yer çok.', 'There is plenty of room in my heart.']),
+  g('ask', 'ask', 'ask', ['Aşk', 'Love'], ['Güzel bir ilişki', 'A loving relationship'],
+    [['Seni neyin mutlu ettiğini yaz', 'Write what makes you happy'], ['Yeni insanlarla tanış', 'Meet new people'], ['Duygunu açıkça söyle', 'Say how you feel']],
+    ['Sevilmeye değerim.', 'I am worthy of love.']),
+  g('aile', 'aile', 'ask', ['Ailem', 'My family'], ['Aileme daha çok zaman', 'More time with family'],
+    [['Haftalık bir akşam belirle', 'Pick one evening a week'], ['Telefonsuz bir yemek yiyin', 'Have a phone-free dinner'], ['Birlikte bir gün planla', 'Plan a day together']],
+    ['Sevdiklerimin yanındayım.', 'I am there for the people I love.']),
+  g('birikim', 'birikim', 'para', ['Birikim', 'Savings'], ['Güvence için birikim', 'A safety cushion'],
+    [['Bir aylık harcamanı yaz', 'Track one month of spending'], ['Kendine bir tutar belirle', 'Choose an amount'], ['Otomatik birikim talimatı ver', 'Set up automatic saving']],
+    ['Paramı ben yönetiyorum.', 'I am in charge of my money.']),
+  g('araba', 'araba', 'para', ['Arabam', 'My car'], ['Kendi arabam', 'My own car'],
+    [['Bütçeni belirle', 'Set your budget'], ['Üç model karşılaştır', 'Compare three models'], ['Deneme sürüşüne çık', 'Take a test drive']],
+    ['Yol benim, direksiyon bende.', 'The road is mine.']),
+  g('dil', 'dil', 'kendim', ['İngilizce', 'New language'], ['Yeni bir dil konuşmak', 'Speaking a new language'],
+    [['Günde on kelime çalış', 'Learn ten words a day'], ['Altyazısız bir bölüm izle', 'Watch without subtitles'], ['Biriyle on dakika konuş', 'Talk to someone for ten minutes']],
+    ['Her gün biraz daha iyi konuşuyorum.', 'I speak a little better every day.']),
+  g('kitap', 'kitap', 'kendim', ['24 kitap', '24 books'], ['Yılda 24 kitap okumak', 'Reading 24 books a year'],
+    [['İlk kitabı seç', 'Choose the first book'], ['Günde on sayfa oku', 'Read ten pages a day'], ['Bir kitabı bitir', 'Finish one book']],
+    ['Her sayfa beni büyütüyor.', 'Every page helps me grow.']),
+  g('muzik', 'muzik', 'kendim', ['Gitar', 'Guitar'], ['Gitar çalmak', 'Playing the guitar'],
+    [['Bir gitar bul', 'Get a guitar'], ['Üç akor öğren', 'Learn three chords'], ['Bir şarkıyı baştan sona çal', 'Play one full song']],
+    ['İçimdeki sesi dinliyorum.', 'I listen to the music in me.']),
+];
+export const goalById = (id: string) => GOALS.find((x) => x.id === id)!;
