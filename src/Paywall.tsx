@@ -12,8 +12,8 @@ import { Btn, Page, T, tap } from './ui';
 
 const PERKS = (): [string, string, string][] => [
   ['board', L('Sınırsız pano', 'Unlimited boards'), L('Her hayat alanına ayrı bir pano', 'A board for every part of life')],
-  ['film', L('1 dakikalık video', '1-minute video'), L('Müzikli, paylaşmaya hazır', 'With music, ready to share')],
-  ['text', L('Özel yazılar, şablonlar, çıkartmalar', 'Special fonts, templates, stickers'), L('Kilitli her şey açılır', 'Everything locked opens up')],
+  ['film', L('Müzikli video', 'Video with music'), L('15, 30 ya da 60 saniye, paylaşmaya hazır', '15, 30 or 60 seconds, ready to share')],
+  ['text', L('Özel çerçeveler, yazılar, şablonlar', 'Special frames, fonts, templates'), L('Kilitli her şey açılır', 'Everything locked opens up')],
   ['cloud', L('Yedekleme', 'Backup'), L('Panolarını iCloud’a ya da Drive’a kaydet', 'Save your boards to iCloud or Drive')],
 ];
 function fmtMoney(amount: number, like: string) {

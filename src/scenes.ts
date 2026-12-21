@@ -21,4 +21,6 @@ export const SCENES: Record<string, number> = {
   kitap: require('../assets/photos/kitap.jpg'),
   muzik: require('../assets/photos/muzik.jpg'),
 };
+/** En/boy oranları */
+export const SCENE_AR: Record<string, number> = { aile: 0.959, araba: 1.131, ask: 1.121, bahce: 0.948, birikim: 0.862, dag: 1.21, deniz: 0.998, dil: 1.005, dukkan: 1.008, ev: 1.01, huzur: 1.032, kitap: 1.0, kosu: 0.88, masa: 0.993, mezun: 1.087, muzik: 1.091, patili: 0.944, saglik: 1.021, sahne: 1.0, sehir: 0.977 };
 export type SceneId = string;

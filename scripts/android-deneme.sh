@@ -28,7 +28,7 @@ tapt "A trip to Italy" 3; shot kart; tapt "Check the passport date" 2; shot adim
 tapt "Close" 2; shot pano2
 tapt "Edit" 3; shot duzenle
 adb shell input swipe 300 700 380 900 600; sleep 1; shot surukle
-tapt "Sticker" 2; tapt "Sticker kalp" 2; shot cikartma; tapt "Done" 2
+tapt "Decorate" 2; tapt "Sticker kalp" 2; shot cikartma; tapt "Done" 2
 tapt "Focus" 5; shot odak; sleep 5; shot odak2; tapt "Close" 2
 tapt "Today" 2; shot bugun
 tapt "Settings" 2; shot ayar

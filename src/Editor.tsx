@@ -7,10 +7,11 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { BoardBg, EmptyCells, ItemBody, itemBox, TapeStrip } from './BoardView';
-import { L } from './i18n';
+import { arrange, FRAME_IDS, frameH, FRAMES, photoH } from './arrange';
+import { BoardBg, EmptyCells, FramedPhoto, ItemBody, itemBox, TapeStrip } from './BoardView';
+import { L, pick } from './i18n';
 import { Icon } from './icons';
-import { applyLayout, cellRect, FREE, LAYOUT_IDS, LAYOUTS, polaroidH, PRO_LAYOUTS } from './layouts';
+import { applyLayout, cellRect, FREE, LAYOUT_IDS, LAYOUTS, PRO_LAYOUTS } from './layouts';
 import { PhotoPicker, type Picked } from './PhotoPicker';
 import { STICKERS, TAPES } from './stickerData';
 import { saveBoard, uid } from './store';
@@ -19,12 +20,17 @@ import { BGS, BOARD_FONTS, C, F, TEXT_COLORS } from './theme';
 import { BOARD_H, type Board, type Frame, type Item, type PhotoItem, type TextItem } from './types';
 import { Btn, Chip, RoundBtn, T, tap } from './ui';
 
-type Panel = null | 'sticker' | 'tape' | 'bg' | 'layout';
+type Panel = null | 'sticker' | 'frame' | 'bg' | 'layout';
+type Focal = { fx: number; fy: number; fz: number };
+const focalOf = (i: Item): Focal => (i.type === 'photo' ? { fx: i.fx ?? 0.5, fy: i.fy ?? 0.5, fz: i.fz ?? 1 } : { fx: 0.5, fy: 0.5, fz: 1 });
 type Geo = { cx: number; cy: number; scale: number; rot: number };
 
 /** Sürüklenebilir, iki parmakla büyütülüp döndürülebilir öğe */
-function EditItem({ item, layout, W, selected, onSelect, onGeo, onDelete }: { item: Item; layout: string; W: number; selected: boolean; onSelect: (id: string) => void; onGeo: (id: string, g: Geo) => void; onDelete: (id: string) => void }) {
-  const box = itemBox(item, layout);
+function EditItem({ item: saved, layout, W, selected, onSelect, onGeo, onFocal, onDelete }: { item: Item; layout: string; W: number; selected: boolean; onSelect: (id: string) => void; onGeo: (id: string, g: Geo) => void; onFocal: (id: string, f: Focal) => void; onDelete: (id: string) => void }) {
+  // ızgarada fotoğraf sürüklenirken çerçeve sabit kalır, içindeki görünen kısım kayar
+  const [live, setLive] = useState<Focal | null>(null);
+  const item = live && saved.type === 'photo' ? { ...saved, ...live } : saved;
+  const box = itemBox(saved, layout);
   const locked = item.type === 'photo' && item.cell !== undefined && layout !== FREE;
   const cx = useSharedValue(box.cx);
   const cy = useSharedValue(box.cy);
@@ -40,7 +46,41 @@ function EditItem({ item, layout, W, selected, onSelect, onGeo, onDelete }: { it
     scale.value = 1;
   }, [box.cx, box.cy, box.rot, box.w, box.h, cx, cy, rot, scale]);
 
+  const start = useRef<Focal>({ fx: 0.5, fy: 0.5, fz: 1 });
+  const now = useRef<Focal | null>(null);
+  const base = useRef(saved);
+  base.current = saved;
+  const cropStart = useCallback(() => { start.current = now.current ?? focalOf(base.current); }, []);
+  const cropMove = useCallback((dx: number, dy: number, dz: number) => {
+    const p = base.current;
+    if (p.type !== 'photo') return;
+    const f = FRAMES[p.frame] ?? FRAMES.plain;
+    const bw = box.w * W * (1 - 2 * f.x);
+    const bh = Math.max(1, box.h * W - box.w * W * (f.t + f.b));
+    const ar = p.ar ?? 1;
+    const s = start.current;
+    const fz = Math.min(3, Math.max(1, s.fz * dz));
+    const iw = (ar > bw / bh ? bh * ar : bw) * fz;
+    const ih = (ar > bw / bh ? bh : bw / ar) * fz;
+    const at = (v: number, d: number, room: number) => (room < 1 ? 0.5 : Math.min(1, Math.max(0, v - d / room)));
+    now.current = { fz, fx: at(s.fx, dx, iw - bw), fy: at(s.fy, dy, ih - bh) };
+    setLive(now.current);
+  }, [box.w, box.h, W]);
+  const cropEnd = useCallback(() => { if (now.current) onFocal(id, now.current); }, [id, onFocal]);
+  useLayoutEffect(() => { now.current = null; setLive(null); }, [saved]);
+
   const gesture = useMemo(() => {
+    if (locked) {
+      const drag = Gesture.Pan().averageTouches(true)
+        .onStart(() => { scheduleOnRN(onSelect, id); scheduleOnRN(cropStart); })
+        .onUpdate((e) => { scheduleOnRN(cropMove, e.translationX, e.translationY, 1); })
+        .onEnd(() => { scheduleOnRN(cropEnd); });
+      const zoom = Gesture.Pinch()
+        .onStart(() => { scheduleOnRN(cropStart); })
+        .onUpdate((e) => { scheduleOnRN(cropMove, 0, 0, e.scale); })
+        .onEnd(() => { scheduleOnRN(cropEnd); });
+      return Gesture.Race(zoom, drag, Gesture.Tap().maxDuration(400).onEnd(() => scheduleOnRN(onSelect, id)));
+    }
     const commit = () => {
       'worklet';
       scheduleOnRN(onGeo, id, { cx: cx.value, cy: cy.value, scale: scale.value, rot: rot.value });
@@ -78,7 +118,7 @@ function EditItem({ item, layout, W, selected, onSelect, onGeo, onDelete }: { it
       .onEnd(commit);
     const press = Gesture.Tap().maxDuration(400).onEnd(() => scheduleOnRN(onSelect, id));
     return Gesture.Race(Gesture.Simultaneous(pan, pinch, rotate), press);
-  }, [id, locked, W, onGeo, onSelect, cx, cy, rot, scale, s0]);
+  }, [id, locked, W, onGeo, onSelect, cropStart, cropMove, cropEnd, cx, cy, rot, scale, s0]);
 
   // Köşe tutamacı: tek parmakla büyüt + döndür
   const handle = useMemo(
@@ -136,6 +176,30 @@ function EditItem({ item, layout, W, selected, onSelect, onGeo, onDelete }: { it
   );
 }
 
+/** Çerçeveler, seçilen fotoğrafın kendisi üzerinde gösterilir */
+function FrameRow({ photo, current, premium, title, onPick }: { photo?: PhotoItem; current?: Frame; premium: boolean; title?: string; onPick: (f: Frame) => void }) {
+  if (!photo) return <T kind="small" style={{ textAlign: 'center' }}>{L('Önce bir fotoğraf ekle', 'Add a photo first')}</T>;
+  return (
+    <View style={{ gap: 4 }}>
+      {title ? <T kind="small" style={{ paddingHorizontal: 16 }}>{title}</T> : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
+        {FRAME_IDS.map((f) => {
+          const k = frameH(f, photo.ar, 1, '');
+          const w = Math.min(54, 60 / k);
+          return (
+            <Pressable key={f} onPress={() => { tap(); onPick(f); }} accessibilityRole="button" accessibilityLabel={`${L('Çerçeve', 'Frame')} ${pick(FRAMES[f].name)}`} accessibilityState={{ selected: current === f }}
+              style={{ width: 76, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 12, backgroundColor: C.felt, borderWidth: 2.5, borderColor: current === f ? C.ink : C.felt }}>
+              <View style={{ height: 64, justifyContent: 'center' }}><FramedPhoto item={{ ...photo, frame: f, cell: undefined, fx: undefined, fy: undefined, fz: undefined, caption: '' }} w={w} h={w * k} /></View>
+              <T kind="small" numberOfLines={1} style={{ fontSize: 11, lineHeight: 14, color: C.ink, fontFamily: F.bold }}>{pick(FRAMES[f].name)}</T>
+              {FRAMES[f].pro && !premium && <View style={st.lock}><Icon name="lock" size={12} color="#fff" stroke={2.5} /></View>}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
 export function Editor({ board: initial, premium, onNeedPro, onClose }: { board: Board; premium: boolean; onNeedPro: () => void; onClose: () => void }) {
   const win = useWindowDimensions();
   const [area, setArea] = useState({ w: win.width, h: win.height - 260 });
@@ -169,12 +233,25 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
   const patch = useCallback((id: string, fn: (i: Item) => Item) => commit((b) => ({ ...b, items: b.items.map((i) => (i.id === id ? fn(i) : i)) })), [commit]);
   const onGeo = useCallback(
     (id: string, g: Geo) =>
-      patch(id, (i) => {
-        const base = { cx: g.cx, cy: g.cy, rot: g.rot, w: i.w * g.scale, h: i.h * g.scale };
-        return i.type === 'text' ? { ...i, ...base, fs: i.fs * g.scale } : ({ ...i, ...base } as Item);
-      }),
-    [patch],
+      commit((b) => ({
+        ...b,
+        // kullanıcı bir fotoğrafı kendi yerleştirdiyse yeni eklenenler diğerlerini oynatmaz
+        manual: b.manual || b.items.some((i) => i.id === id && i.type === 'photo'),
+        items: b.items.map((i) => {
+          if (i.id !== id) return i;
+          const base = { cx: g.cx, cy: g.cy, rot: g.rot, w: i.w * g.scale, h: i.h * g.scale };
+          return i.type === 'text' ? { ...i, ...base, fs: i.fs * g.scale } : ({ ...i, ...base } as Item);
+        }),
+      })),
+    [commit],
   );
+  const onFocal = useCallback((id: string, f: Focal) => patch(id, (i) => ({ ...i, ...f }) as Item), [patch]);
+  const seed = useRef(0);
+  const tidy = (mode: 'loose' | 'neat' = board.arr ?? 'loose') => {
+    // aynı düğmeye yeniden basınca başka bir yerleşim gelir
+    commit((b) => arrange(b, mode, seed.current++));
+    setSel(null);
+  };
   const onSelect = useCallback((id: string) => {
     setSel(id);
     setPanel(null);
@@ -204,42 +281,66 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
     return { cx: 0.5 + (((n * 37) % 20) - 10) / 100, cy: 0.75 + (((n * 53) % 24) - 12) / 100 };
   };
 
-  const picked = (p: Picked) => {
+  const picked = (list: Picked[]) => {
     const target = picker;
     setPicker(null);
-    if (target?.replace) return patch(target.replace, (i) => (i.type === 'photo' ? { ...i, src: p.src, credit: p.credit, caption: i.caption || p.caption } : i));
-    const base = { id: uid(), type: 'photo' as const, src: p.src, credit: p.credit, caption: p.caption };
-    if (board.layout !== FREE) {
-      const used = new Set(board.items.map((i) => (i.type === 'photo' ? i.cell : undefined)));
-      const free = target?.cell ?? LAYOUTS[board.layout].findIndex((_, i) => !used.has(i));
-      if (free >= 0) return add({ ...base, frame: 'plain', cell: free, cx: 0.5, cy: 0.75, w: 0.42, h: polaroidH(0.42), rot: 0 });
+    const [p] = list;
+    if (!p) return;
+    if (target?.replace) {
+      return patch(target.replace, (i) => {
+        if (i.type !== 'photo') return i;
+        const h = i.cell === undefined ? photoH({ ...i, ar: p.ar, caption: i.caption || p.caption }, i.w) : i.h;
+        return { ...i, src: p.src, ar: p.ar, fx: undefined, fy: undefined, fz: undefined, h, credit: p.credit, caption: i.caption || p.caption };
+      });
     }
-    add({ ...base, frame: 'polaroid', ...spot(), w: 0.44, h: polaroidH(0.44), rot: board.items.length % 2 ? 4 : -4 });
-  };
-  const setFrame = (frame: Frame) =>
-    patch(sel!, (i) => {
-      if (i.type !== 'photo') return i;
-      const h = frame === 'polaroid' ? polaroidH(i.w) : i.frame === 'polaroid' ? i.w : i.h;
-      return { ...i, frame, h };
+    commit((b) => {
+      const used = new Set(b.items.map((i) => (i.type === 'photo' ? i.cell : undefined)));
+      const cells = b.layout === FREE ? [] : LAYOUTS[b.layout].map((_, i) => i).filter((i) => !used.has(i));
+      if (target?.cell !== undefined) cells.sort((x, y) => Number(y === target.cell) - Number(x === target.cell));
+      const count = b.items.filter((i) => i.type === 'photo').length;
+      const fresh = list.map((q, k): PhotoItem => {
+        const frame: Frame = b.layout === FREE ? 'polaroid' : 'plain';
+        const w = list.length > 1 || count > 2 ? 0.36 : 0.44;
+        const n = count + k;
+        return {
+          id: uid(), type: 'photo', src: q.src, ar: q.ar, credit: q.credit, caption: q.caption, frame, cell: b.layout === FREE ? undefined : cells[k],
+          cx: 0.5 + (((n * 37) % 20) - 10) / 60, cy: 0.75 + (((n * 53) % 24) - 12) / 40, w, h: frameH(frame, q.ar, w, q.caption), rot: n % 2 ? 4 : -4,
+        };
+      });
+      const next = { ...b, items: [...b.items, ...fresh] };
+      // Düzende yer kalmadıysa ya da fotoğraflar henüz elle taşınmadıysa hepsi birlikte güzelce dizilir
+      if (b.layout !== FREE) return fresh.some((x) => x.cell === undefined) ? arrange(next, 'neat') : next;
+      return b.manual ? next : arrange(next, b.arr ?? 'loose');
     });
+    setSel(null);
+  };
+  const framed = (i: PhotoItem, frame: Frame): PhotoItem => ({ ...i, frame, h: i.cell === undefined ? photoH({ ...i, frame }, i.w) : i.h });
+  /** Seçili fotoğrafın, seçim yoksa bütün fotoğrafların çerçevesi değişir */
+  const setFrame = (frame: Frame, all?: boolean) => {
+    if (FRAMES[frame].pro && !premium) return onNeedPro();
+    commit((b) => {
+      const next = { ...b, items: b.items.map((i) => (i.type === 'photo' && (all || i.id === sel) ? framed(i, frame) : i)) };
+      return all && b.layout === FREE && !b.manual ? arrange(next, b.arr ?? 'loose') : next;
+    });
+  };
   const setLayout = (to: string) => {
     if (PRO_LAYOUTS.includes(to) && !premium) return onNeedPro();
     const from = board.layout;
     if (from === to) return;
     const photos = board.items.filter((i): i is PhotoItem => i.type === 'photo');
-    const cap = to === FREE ? Infinity : LAYOUTS[to].length;
+    const cap = LAYOUTS[to]?.length ?? Infinity;
     if (photos.length > cap) {
       return Alert.alert(L('Bu düzene sığmıyor', 'Doesn’t fit this layout'), L(`Panonda ${photos.length} fotoğraf var, bu düzende ${cap} yer var.`, `Your board has ${photos.length} photos and this layout holds ${cap}.`));
     }
     const moved = new Map(applyLayout(photos, from, to).map((p) => [p.id, p]));
+    if (to === FREE) return tidy('loose');
     commit((b) => ({
       ...b, layout: to,
       // ızgarada fotoğraflar altta kalır; boşta kalan bantlar kaldırılır (geri alınabilir)
-      items: (to === FREE ? b.items : [...b.items.filter((i) => i.type === 'photo'), ...b.items.filter((i) => i.type === 'text' || i.type === 'sticker')]).map((i) => {
+      items: [...b.items.filter((i) => i.type === 'photo'), ...b.items.filter((i) => i.type === 'text' || i.type === 'sticker')].map((i) => {
         const m = moved.get(i.id);
         if (!m) return i;
-        if (to === FREE) return m.frame === 'polaroid' && from !== FREE ? { ...m, h: polaroidH(m.w) } : m;
-        return { ...m, frame: m.frame === 'polaroid' ? 'plain' : m.frame };
+        return { ...m, frame: m.frame === 'polaroid' ? 'plain' : m.frame, fx: undefined, fy: undefined, fz: undefined };
       }),
     }));
     setSel(null);
@@ -256,6 +357,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
   };
 
   const item = board.items.find((i) => i.id === sel);
+  const photos = board.items.filter((i): i is PhotoItem => i.type === 'photo');
   const tools: [string, string, () => void][] = [
     ['photo', L('Fotoğraf', 'Photo'), () => setPicker({})],
     ['text', L('Yazı', 'Text'), () => {
@@ -263,8 +365,8 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
       add(t);
       setWriting({ id: t.id, text: '', caption: false });
     }],
-    ['sticker', L('Çıkartma', 'Sticker'), () => setPanel(panel === 'sticker' ? null : 'sticker')],
-    ['tape', L('Bant', 'Tape'), () => setPanel(panel === 'tape' ? null : 'tape')],
+    ['frame', L('Çerçeve', 'Frame'), () => setPanel(panel === 'frame' ? null : 'frame')],
+    ['sticker', L('Süsle', 'Decorate'), () => setPanel(panel === 'sticker' ? null : 'sticker')],
     ['bg', L('Zemin', 'Paper'), () => setPanel(panel === 'bg' ? null : 'bg')],
     ['layout', L('Düzen', 'Layout'), () => setPanel(panel === 'layout' ? null : 'layout')],
   ];
@@ -295,7 +397,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                 <View pointerEvents="none" style={{ position: 'absolute', overflow: 'hidden', width: W, height: W * BOARD_H }}><BoardBg bg={board.bg} w={W} h={W * BOARD_H} /></View>
                 <EmptyCells board={board} width={W} onPress={(cell) => setPicker({ cell })} />
                 {board.items.map((i) => (
-                  <EditItem key={i.id} item={i} layout={board.layout} W={W} selected={i.id === sel} onSelect={onSelect} onGeo={onGeo} onDelete={remove} />
+                  <EditItem key={i.id} item={i} layout={board.layout} W={W} selected={i.id === sel} onSelect={onSelect} onGeo={onGeo} onFocal={onFocal} onDelete={remove} />
                 ))}
                 {!board.items.length && board.layout === FREE && (
                   <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
@@ -306,7 +408,23 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
               </View>
             </View>
 
+            {photos.length > 1 && !item && (
+              <View style={{ alignItems: 'center', paddingBottom: 10 }}>
+                <Btn kind="ink" icon="wand" label={L('Güzelce diz', 'Arrange nicely')} onPress={() => tidy()} style={{ minHeight: 42, paddingHorizontal: 18 }} />
+              </View>
+            )}
             <View style={st.bottom}>
+              {panel === 'sticker' && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
+                  {Object.entries(TAPES).map(([id, t]) => (
+                    <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${L('Bant', 'Tape')} ${id}`} style={[st.swatch, { width: 96, backgroundColor: '#fff' }]}
+                      onPress={() => { tap(); if (locked(t.pro)) return onNeedPro(); add({ id: uid(), type: 'tape', tape: id, ...spot(), w: 0.26, h: 0.062, rot: -5 }); }}>
+                      <TapeStrip id={id} w={76} h={20} />
+                      {locked(t.pro) && <Lock />}
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              )}
               {panel === 'sticker' && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
                   {Object.entries(STICKERS).map(([id, s]) => (
@@ -318,17 +436,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                   ))}
                 </ScrollView>
               )}
-              {panel === 'tape' && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
-                  {Object.entries(TAPES).map(([id, t]) => (
-                    <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${L('Bant', 'Tape')} ${id}`} style={[st.swatch, { width: 96, backgroundColor: '#fff' }]}
-                      onPress={() => { tap(); if (locked(t.pro)) return onNeedPro(); add({ id: uid(), type: 'tape', tape: id, ...spot(), w: 0.26, h: 0.062, rot: -5 }); }}>
-                      <TapeStrip id={id} w={76} h={20} />
-                      {locked(t.pro) && <Lock />}
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              )}
+              {panel === 'frame' && <FrameRow photo={photos.find((p) => p.id === sel) ?? photos[0]} current={photos.find((p) => p.id === sel)?.frame} premium={premium} title={L('Bütün fotoğraflara uygulanır', 'Applies to every photo')} onPick={(f) => setFrame(f, true)} />}
               {panel === 'bg' && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
                   {BGS.map((b) => (
@@ -340,16 +448,22 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                   ))}
                 </ScrollView>
               )}
+              {panel === 'layout' && photos.length > 0 && (
+                <View style={{ gap: 6 }}>
+                  <T kind="small" style={{ paddingHorizontal: 16 }}>{L('Benim yerime diz, fotoğraflar kesilmez', 'Arrange for me, no photo gets cut')}</T>
+                  <View style={st.row}>
+                    <Btn kind="light" icon="board" label={L('Dağınık', 'Scattered')} onPress={() => tidy('loose')} style={{ flex: 1, minHeight: 46, backgroundColor: C.feltLight }} />
+                    <Btn kind="light" icon="layout" label={L('Düzgün', 'Neat')} onPress={() => tidy('neat')} style={{ flex: 1, minHeight: 46, backgroundColor: C.feltLight }} />
+                  </View>
+                  <T kind="small" style={{ paddingHorizontal: 16 }}>{L('Hazır ızgaralar', 'Ready grids')}</T>
+                </View>
+              )}
               {panel === 'layout' && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
-                  {LAYOUT_IDS.map((id) => (
+                  {LAYOUT_IDS.filter((id) => id !== FREE).map((id) => (
                     <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${L('Düzen', 'Layout')} ${id}`} accessibilityState={{ selected: board.layout === id }} onPress={() => { tap(); setLayout(id); }}
                       style={[st.swatch, { width: 48, height: 68, backgroundColor: '#fff', borderWidth: 2, borderColor: board.layout === id ? C.ink : '#fff' }]}>
-                      {id === FREE ? (
-                        [[8, 8, -8], [22, 26, 7], [8, 42, -4]].map(([x, y, r], k) => <View key={k} style={{ position: 'absolute', left: x, top: y, width: 15, height: 17, backgroundColor: C.feltDeep, transform: [{ rotate: `${r}deg` }] }} />)
-                      ) : (
-                        LAYOUTS[id].map((_, k) => { const r = cellRect(id, k)!; const s = 40; return <View key={k} style={{ position: 'absolute', left: 2 + (r.cx - r.w / 2) * s, top: 2 + (r.cy - r.h / 2) * s, width: r.w * s, height: r.h * s, backgroundColor: C.feltDeep }} />; })
-                      )}
+                      {LAYOUTS[id].map((_, k) => { const r = cellRect(id, k)!; const s = 40; return <View key={k} style={{ position: 'absolute', left: 2 + (r.cx - r.w / 2) * s, top: 2 + (r.cy - r.h / 2) * s, width: r.w * s, height: r.h * s, backgroundColor: C.feltDeep }} />; })}
                       {locked(PRO_LAYOUTS.includes(id)) && <Lock />}
                     </Pressable>
                   ))}
@@ -361,11 +475,11 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
                       <Chip label={L('Değiştir', 'Replace')} onPress={() => setPicker({ replace: item.id })} />
                       <Chip label={L('Alt yazı', 'Caption')} onPress={() => setWriting({ id: item.id, text: item.caption, caption: true })} />
-                      {([['polaroid', 'Polaroid', 'Polaroid'], ['print', 'Beyaz kenar', 'White edge'], ['plain', 'Çerçevesiz', 'No frame'], ['round', 'Yuvarlak', 'Rounded']] as [Frame, string, string][]).map(([f, a, b]) => (
-                        <Chip key={f} label={L(a, b)} on={item.frame === f} onPress={() => setFrame(f)} />
-                      ))}
+                      <Chip label={L('Çerçeveyi hepsine uygula', 'Use this frame on all')} onPress={() => setFrame(item.frame, true)} />
                     </ScrollView>
                   )}
+                  {item.type === 'photo' && item.cell !== undefined && <T kind="small" style={{ textAlign: 'center' }}>{L('Fotoğrafı sürükleyip kaydır, iki parmakla yakınlaştır', 'Drag to move the photo, pinch to zoom')}</T>}
+                  {item.type === 'photo' && <FrameRow photo={item} current={item.frame} premium={premium} onPick={(f) => setFrame(f)} />}
                   {item.type === 'text' && (
                     <>
                       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
@@ -403,7 +517,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                 ))}
               </View>
             </View>
-            <PhotoPicker visible={!!picker} onClose={() => setPicker(null)} onPick={picked} />
+            <PhotoPicker visible={!!picker} multi={!picker?.replace} onClose={() => setPicker(null)} onPick={picked} />
             {writing && (
               <View style={st.write}>
                 <View style={{ width: '100%', maxWidth: 460, backgroundColor: '#fff', padding: 18, borderRadius: 18, gap: 12 }}>
@@ -417,7 +531,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                   <Btn label={L('Tamam', 'OK')} onPress={() => {
                     const { id, text, caption } = writing;
                     setWriting(null);
-                    if (caption) patch(id, (i) => ({ ...i, caption: text.trim() }) as Item);
+                    if (caption) patch(id, (i) => (i.type !== 'photo' ? i : { ...i, caption: text.trim(), h: i.cell === undefined ? photoH({ ...i, caption: text.trim() }, i.w) : i.h }));
                     else if (text.trim()) patch(id, (i) => ({ ...i, text: text.trim() }) as Item);
                   }} />
                 </View>

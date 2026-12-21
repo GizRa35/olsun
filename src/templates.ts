@@ -1,21 +1,23 @@
+import { frameH } from './arrange';
 import { goalById, GOALS, type Area, type GoalDef } from './goals';
 import { L, pick } from './i18n';
-import { FREE, LAYOUTS, polaroidH, scatter } from './layouts';
+import { FREE, LAYOUTS, scatter } from './layouts';
+import { SCENE_AR } from './scenes';
 import { uid } from './store';
-import type { Board, Goal, Item, PhotoItem } from './types';
+import type { Board, Frame, Goal, Item, PhotoItem } from './types';
 
 type T2 = [string, string];
-export type Template = { id: string; name: T2; bg: string; layout: string; goals: string[]; tapes: string[]; stickers: string[]; pro?: boolean };
+export type Template = { id: string; name: T2; bg: string; layout: string; goals: string[]; tapes: string[]; stickers: string[]; frames?: Frame[]; pro?: boolean };
 
 export const TEMPLATES: Template[] = [
   { id: 'y27', name: ['2027 Hedefleri', '2027 Goals'], bg: 'adacayi', layout: FREE, goals: ['deniz', 'ev', 'kosu', 'dukkan'], tapes: ['mercan', 'hardal'], stickers: ['yildiz', 'kiraz'] },
-  { id: 'kariyer', name: ['Kariyer', 'Career'], bg: 'gok', layout: FREE, goals: ['masa', 'sahne', 'mezun'], tapes: ['hardal', 'krem'], stickers: ['kahve', 'ok'] },
-  { id: 'seyahat', name: ['Seyahat', 'Travel'], bg: 'mantar', layout: FREE, goals: ['deniz', 'sehir', 'dag', 'araba'], tapes: ['gok', 'mercan'], stickers: ['ucak', 'valiz'] },
+  { id: 'kariyer', name: ['Kariyer', 'Career'], bg: 'gok', layout: FREE, goals: ['masa', 'sahne', 'mezun'], tapes: ['hardal', 'krem'], stickers: ['kahve', 'ok'], frames: ['print', 'polaroid', 'print'] },
+  { id: 'seyahat', name: ['Seyahat', 'Travel'], bg: 'mantar', layout: FREE, goals: ['deniz', 'sehir', 'dag', 'araba'], tapes: ['gok', 'mercan'], stickers: ['ucak', 'valiz'], frames: ['pul', 'polaroid'] },
   { id: 'saglik', name: ['Sağlık', 'Health'], bg: 'hardal', layout: 'dort', goals: ['kosu', 'saglik', 'huzur', 'bahce'], tapes: ['yesil'], stickers: ['yaprak', 'gunes'] },
   { id: 'izgara27', name: ['2027 Izgara', '2027 Grid'], bg: 'kagit', layout: 'alti', goals: ['ev', 'deniz', 'masa', 'aile', 'kosu', 'birikim'], tapes: [], stickers: ['kalp'] },
-  { id: 'ask', name: ['Aşk ve aile', 'Love & family'], bg: 'gul', layout: FREE, goals: ['ask', 'aile', 'patili'], tapes: ['krem', 'mercan'], stickers: ['kalp', 'cicek'] },
+  { id: 'ask', name: ['Aşk ve aile', 'Love & family'], bg: 'gul', layout: FREE, goals: ['ask', 'aile', 'patili'], tapes: ['krem', 'mercan'], stickers: ['kalp', 'cicek'], frames: ['polaroid', 'print'] },
   { id: 'ev', name: ['Ev', 'Home'], bg: 'kagit', layout: 'kapak', goals: ['ev', 'bahce', 'patili'], tapes: ['yesil'], stickers: ['anahtar'], pro: true },
-  { id: 'ben', name: ['Kendime sözüm', 'Promise to me'], bg: 'lila', layout: FREE, goals: ['huzur', 'dil', 'kitap', 'muzik', 'bahce'], tapes: ['lila', 'pembe'], stickers: ['ay', 'isilti'], pro: true },
+  { id: 'ben', name: ['Kendime sözüm', 'Promise to me'], bg: 'lila', layout: FREE, goals: ['huzur', 'dil', 'kitap', 'muzik', 'bahce'], tapes: ['lila', 'pembe'], stickers: ['ay', 'isilti'], frames: ['kemer', 'polaroid'], pro: true },
   { id: 'para', name: ['Para', 'Money'], bg: 'orman', layout: 'bes', goals: ['birikim', 'araba', 'dukkan', 'ev', 'sehir'], tapes: [], stickers: ['tac'], pro: true },
   { id: 'gece', name: ['Büyük hayaller', 'Dream big'], bg: 'gece', layout: 'dokuz', goals: ['deniz', 'ev', 'kosu', 'dukkan', 'sahne', 'aile', 'kitap', 'muzik', 'dag'], tapes: [], stickers: ['isilti'], pro: true },
 ];
@@ -30,7 +32,7 @@ export const goalFrom = (d: GoalDef): Goal => ({
   steps: d.steps.map((s) => ({ id: uid(), text: pick(s), done: false })),
 });
 export const photoFrom = (d: GoalDef): PhotoItem => ({
-  id: uid(), type: 'photo', src: `scene:${d.scene}`, frame: 'polaroid', caption: pick(d.short), cx: 0.5, cy: 0.75, w: 0.42, h: polaroidH(0.42), rot: 0, goal: goalFrom(d),
+  id: uid(), type: 'photo', src: `scene:${d.scene}`, frame: 'polaroid', caption: pick(d.short), ar: SCENE_AR[d.scene], cx: 0.5, cy: 0.75, w: 0.42, h: frameH('polaroid', SCENE_AR[d.scene], 0.42), rot: 0, goal: goalFrom(d),
 });
 
 export function buildBoard(t: Omit<Template, 'id' | 'name' | 'pro'> & { name: T2 }, title?: string): Board {
@@ -42,9 +44,12 @@ export function buildBoard(t: Omit<Template, 'id' | 'name' | 'pro'> & { name: T2
     items.push({ id: uid(), type: 'text', text: title ?? pick(t.name), font: 'el', color: inkFor(t.bg), fs: 0.118, cx: 0.45, cy: 0.13, w: 0.82, h: 0.15, rot: -2 });
     defs.slice(0, pos.length).forEach((d, i) => {
       const [cx, cy, w, rot] = pos[i];
-      items.push({ ...photoFrom(d), cx, cy, w, h: polaroidH(w), rot });
+      const p = photoFrom(d);
+      const frame = t.frames?.[i % t.frames.length] ?? 'polaroid';
+      const h = frameH(frame, p.ar, w);
+      items.push({ ...p, frame, cx, cy, w, h, rot });
       if (t.tapes.length && i < 3) {
-        items.push({ id: uid(), type: 'tape', tape: t.tapes[i % t.tapes.length], cx: cx + (i % 2 ? 0.05 : -0.05), cy: cy - polaroidH(w) / 2 + 0.005, w: 0.2, h: 0.052, rot: rot + (i % 2 ? 6 : -4) });
+        items.push({ id: uid(), type: 'tape', tape: t.tapes[i % t.tapes.length], cx: cx + (i % 2 ? 0.05 : -0.05), cy: cy - h / 2 + 0.005, w: 0.2, h: 0.052, rot: rot + (i % 2 ? 6 : -4) });
       }
     });
     const spots: [number, number, number, number][] = [[0.905, 0.085, 0.12, 10], [0.5, 0.93, 0.13, -8]];

@@ -48,7 +48,7 @@ export function TodayTab({ onOpen, onBoard }: { onOpen: (boardId: string, itemId
       {g ? (
         <>
           <Pressable onPress={() => { tap(); onOpen(g.board.id, g.item.id); }} accessibilityRole="button" accessibilityLabel={g.goal.title} style={[{ width: W, backgroundColor: '#fff', padding: 14, paddingBottom: 6, transform: [{ rotate: '-1.2deg' }], marginTop: 8 }, shadow(2)]}>
-            <Developing src={g.item.src} progress={progressOf(g.item)} style={{ width: '100%', aspectRatio: 1.15 }} />
+            <Developing src={g.item.src} progress={progressOf(g.item)} style={{ width: '100%', aspectRatio: Math.min(1.7, Math.max(0.8, g.item.ar ?? 1.15)) }} />
             <T kind="hand" style={{ fontSize: 34, lineHeight: 40, textAlign: 'center', marginTop: 8 }} numberOfLines={2}>{g.goal.title}</T>
             {g.goal.affirmation ? <T style={{ textAlign: 'center', color: C.ink2, paddingBottom: 8 }}>{g.goal.affirmation}</T> : null}
             <View style={{ position: 'absolute', top: -13, left: W * 0.34, transform: [{ rotate: '3deg' }] }}><TapeStrip id="hardal" w={W * 0.32} h={28} /></View>

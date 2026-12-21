@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+
+import { ImageWait, type Waiter } from './imageWait';
 
 /** Bir görünümü ekranın arkasında çizip görsel dosyasına çevirir (paylaşım, widget, video için). Sırayla çalışır. */
 type Job = { node: ReactNode; w: number; h: number; outW: number; resolve: (uri: string) => void; reject: (e: unknown) => void };
@@ -31,10 +33,21 @@ export function CaptureHost() {
       kick = null;
     };
   }, []);
+  const [wait, shoot] = useMemo(() => {
+    let left = 0;
+    let fire: (() => void) | null = null;
+    const w: Waiter = { add: () => { left++; }, done: () => { left--; if (left <= 0) fire?.(); } };
+    return [w, (cb: () => void) => { fire = cb; if (left <= 0) cb(); }] as const;
+    // her iş için yeni sayaç
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job]);
   useEffect(() => {
     if (!job) return;
-    // fotoğrafların yüklenmesi için kısa bekleme
-    const timer = setTimeout(async () => {
+    let gone = false;
+    const take = async () => {
+      if (gone) return;
+      gone = true;
+      clearTimeout(limit);
       try {
         job.resolve(await captureRef(ref as Parameters<typeof captureRef>[0], { format: 'jpg', quality: 0.92, result: 'tmpfile', width: job.outW, height: Math.round((job.outW * job.h) / job.w) }));
       } catch (e) {
@@ -43,14 +56,17 @@ export function CaptureHost() {
       cur.current = null;
       setJob(null);
       setTimeout(() => kick?.(), 0);
-    }, 650);
-    return () => clearTimeout(timer);
-  }, [job]);
+    };
+    // fotoğraflar yüklenince iki kare sonra çekilir; bir fotoğraf açılmazsa en çok 1,5 saniye beklenir
+    const limit = setTimeout(take, 1500);
+    shoot(() => setTimeout(take, 90));
+    return () => { gone = true; clearTimeout(limit); };
+  }, [job, shoot]);
   if (!job) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, zIndex: -1 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <View ref={ref} collapsable={false} style={{ width: job.w, height: job.h, overflow: 'hidden', backgroundColor: '#fff' }}>
-        {job.node}
+        <ImageWait.Provider value={wait}>{job.node}</ImageWait.Provider>
       </View>
     </View>
   );

@@ -1,10 +1,13 @@
+import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { BoardBg, BoardView, Picture, Stamp, TapeStrip } from './BoardView';
+import { arrange, frameH, type Area } from './arrange';
+import { BoardBg, BoardView, FramedPhoto, Picture, TapeStrip } from './BoardView';
 import { L } from './i18n';
+import { FREE } from './layouts';
 import { bgOf, C, F, shadow } from './theme';
 import { inkFor } from './templates';
-import { BOARD_H, type Board, type PhotoItem } from './types';
+import { type Board, type PhotoItem } from './types';
 
 /** Dışa aktarılan karelerin tasarımı: hikâye, Pinterest, kare, duvar kâğıdı, video slaytı, widget */
 export function Mark({ size, color = C.ink }: { size: number; color?: string }) {
@@ -24,29 +27,37 @@ export const FORMATS: Record<Format, { w: number; h: number; out: number }> = {
   wall: { w: 360, h: 780, out: 1179 },
 };
 
-export function ShareFrame({ board, format, mark, scale = 1 }: { board: Board; format: Format; mark: boolean; scale?: number }) {
+/** Her biçimde fotoğrafların kaplayacağı alan (genişliğe oranlı); duvar kâğıdında saat ve alttaki düğmeler boş kalır */
+const AREAS: Record<Format, (mark: boolean) => Area> = {
+  story: (m) => ({ H: 640 / 360, top: 0.12, bottom: m ? 1.6 : 1.68 }),
+  pin: (m) => ({ H: 1.5, top: 0.05, bottom: m ? 1.4 : 1.455 }),
+  square: (m) => ({ H: 1, top: 0.04, bottom: m ? 0.91 : 0.96 }),
+  wall: (m) => ({ H: 780 / 360, top: 0.6, bottom: m ? 1.86 : 1.92 }),
+};
+/** Panoyu dışa aktarılan ekranın boyuna göre yeniden dizer */
+export const fitBoard = (b: Board, format: Format, mark: boolean, seed = 0) => arrange(b, b.arr ?? (b.layout === FREE ? 'loose' : 'neat'), seed, AREAS[format](mark));
+
+/** fit: fotoğraflar bu ekrana göre dizilir; değilse pano olduğu gibi ortaya konur */
+export function ShareFrame({ board, format, mark, scale = 1, fit = true, seed = 0, preview }: { board: Board; format: Format; mark: boolean; scale?: number; fit?: boolean; seed?: number; preview?: boolean }) {
   const w = FORMATS[format].w * scale;
   const h = FORMATS[format].h * scale;
   const ink = inkFor(board.bg);
   const s = scale;
-  if (format === 'pin') {
-    return (
-      <View style={{ width: w, height: h }}>
-        <BoardView board={board} width={w} full />
-        {mark && <View style={{ position: 'absolute', right: 10 * s, bottom: 8 * s, backgroundColor: 'rgba(255,255,255,.92)', paddingHorizontal: 9 * s, borderRadius: 4 * s }}><Mark size={11 * s} /></View>}
-      </View>
-    );
-  }
-  const bw = format === 'square' ? 212 * s : format === 'wall' ? 316 * s : 324 * s;
-  const top = format === 'wall' ? 232 * s : format === 'square' ? 21 * s : 64 * s; // duvar kâğıdında saat için üst boşluk
+  const shown = useMemo(() => (fit ? fitBoard(board, format, mark, seed) : board), [board, format, mark, fit, seed]);
+  const bw = fit || format === 'pin' ? w : format === 'square' ? 230 * s : format === 'wall' ? 332 * s : 346 * s;
+  const top = fit || format === 'pin' ? 0 : format === 'wall' ? 214 * s : format === 'square' ? 8 * s : 48 * s;
   return (
-    <View style={{ width: w, height: h, backgroundColor: bgOf(board.bg).color }}>
+    <View style={{ width: w, height: h, overflow: 'hidden', backgroundColor: bgOf(board.bg).color }}>
       <BoardBg bg={board.bg} w={w} h={h} />
-      <View style={[{ position: 'absolute', left: (w - bw) / 2, top, width: bw, height: bw * BOARD_H }, format !== 'wall' && shadow(2)]}>
-        <BoardView board={board} width={bw} full />
+      <View style={{ position: 'absolute', left: (w - bw) / 2, top }}>
+        <BoardView board={shown} width={bw} full bleed />
       </View>
-      {mark && format !== 'square' && <View style={{ position: 'absolute', left: 0, right: 0, bottom: (format === 'wall' ? 40 : 30) * s, alignItems: 'center' }}><Mark size={13 * s} color={ink} /></View>}
-      {mark && format === 'square' && <View style={{ position: 'absolute', right: 8 * s, bottom: 6 * s }}><Text allowFontScaling={false} style={{ fontFamily: F.hand, fontSize: 17 * s, color: ink }}>olsun</Text></View>}
+      {mark && <View style={{ position: 'absolute', left: 0, right: 0, bottom: (format === 'wall' ? 74 : format === 'story' ? 26 : 6) * s, alignItems: 'center' }}><Mark size={(format === 'square' ? 10 : 12) * s} color={ink} /></View>}
+      {preview && format === 'wall' && (
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 62 * s, alignItems: 'center', opacity: 0.75 }}>
+          <Text allowFontScaling={false} style={{ fontFamily: F.bold, fontSize: 92 * s, lineHeight: 100 * s, color: ink }}>9:41</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -54,42 +65,52 @@ export function ShareFrame({ board, format, mark, scale = 1 }: { board: Board; f
 /** Odak videosunun tek karesi */
 export function SlideFrame({ item, w, tape, bg = 'adacayi' }: { item: PhotoItem; w: number; tape: string; bg?: string }) {
   const h = (w * 16) / 9;
-  const p = w * 0.84;
   const ink = inkFor(bg);
+  const frame = item.frame === 'plain' ? 'print' : item.frame;
+  // çerçeve fotoğrafın oranına uyar: yatay fotoğraf genişler, dikey fotoğraf uzar, hiçbiri kesilmez
+  const k = frameH(frame, item.ar, 1);
+  const pw = Math.min(w * 0.86, (h * 0.57) / k);
+  const ph = pw * k;
+  const top = h * 0.11 + (h * 0.57 - ph) / 2;
+  const title = item.goal?.title || item.caption;
+  const inside = frame === 'polaroid';
   return (
     <View style={{ width: w, height: h }}>
       <BoardBg bg={bg} w={w} h={h} />
-      <View style={[{ position: 'absolute', left: (w - p) / 2, top: h * 0.12, width: p, backgroundColor: '#fff', padding: p * 0.055, paddingBottom: 0, transform: [{ rotate: '-2deg' }] }, shadow(3)]}>
-        <Picture src={item.src} style={{ width: '100%', aspectRatio: 0.92 }} />
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: p * 0.125, lineHeight: p * 0.19, paddingHorizontal: p * 0.04, textAlign: 'center', color: C.ink }}>{item.goal?.title || item.caption || ' '}</Text>
-        {item.goal?.achievedAt ? <View style={{ position: 'absolute', left: 0, right: 0, top: '32%', alignItems: 'center' }}><Stamp size={p * 0.75} /></View> : null}
+      <View style={{ position: 'absolute', left: (w - pw) / 2, top, transform: [{ rotate: '-2deg' }] }}>
+        <FramedPhoto item={{ ...item, cell: undefined, fx: undefined, fy: undefined, fz: undefined, frame }} w={pw} h={ph} caption={inside ? title || ' ' : ''} stampAt={item.goal?.achievedAt} e={3} />
       </View>
-      <View style={{ position: 'absolute', left: w * 0.33, top: h * 0.12 - w * 0.045, transform: [{ rotate: '-5deg' }] }}><TapeStrip id={tape} w={w * 0.34} h={w * 0.085} /></View>
-      <View style={{ position: 'absolute', left: w * 0.08, right: w * 0.08, top: h * 0.72, bottom: h * 0.06, justifyContent: 'center' }}>
-        <Text allowFontScaling={false} numberOfLines={4} adjustsFontSizeToFit style={{ fontFamily: F.hand, fontSize: w * 0.105, lineHeight: w * 0.125, paddingHorizontal: w * 0.03, textAlign: 'center', color: ink }}>{item.goal?.affirmation || item.caption}</Text>
+      <View style={{ position: 'absolute', left: w * 0.33, top: top - w * 0.042, transform: [{ rotate: '-5deg' }] }}><TapeStrip id={tape} w={w * 0.34} h={w * 0.085} /></View>
+      <View style={{ position: 'absolute', left: w * 0.08, right: w * 0.08, top: h * 0.71, bottom: h * 0.05, justifyContent: 'center', gap: w * 0.02 }}>
+        {!inside && title ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.bold, fontSize: w * 0.055, textAlign: 'center', color: ink }}>{title}</Text> : null}
+        <Text allowFontScaling={false} numberOfLines={inside ? 4 : 3} adjustsFontSizeToFit style={{ fontFamily: F.hand, fontSize: w * 0.105, lineHeight: w * 0.125, paddingHorizontal: w * 0.03, textAlign: 'center', color: ink }}>{item.goal?.affirmation || (inside ? item.caption : '')}</Text>
       </View>
     </View>
   );
 }
-export function CoverFrame({ board, w, outro }: { board: Board; w: number; outro?: boolean }) {
+export function CoverFrame({ board, w, outro, fit, seed }: { board: Board; w: number; outro?: boolean; fit?: boolean; seed?: number }) {
   const s = w / 360;
-  return outro ? <ShareFrame board={board} format="story" mark scale={s} /> : <ShareFrame board={board} format="story" mark={false} scale={s} />;
+  return outro ? <ShareFrame board={board} format="story" mark scale={s} fit={fit} seed={seed} /> : <ShareFrame board={board} format="story" mark={false} scale={s} fit={fit} seed={seed} />;
 }
 
 /** Widget görselleri: küçük (kare) ve geniş */
 export function WidgetFrame({ item, next, wide }: { item: PhotoItem; next: string; wide?: boolean }) {
   const h = 340;
   const w = wide ? 728 : 340;
-  const p = wide ? 250 : 292;
-  const ph = wide ? 292 : 296;
+  const max = wide ? 224 : 266;
+  const ar = item.ar ?? 1;
+  const iw = Math.max(140, Math.min(max, 218 * ar));
+  const ih = Math.min(218, Math.max(150, iw / ar));
+  const p = iw + 26;
+  const ph = ih + 78;
   return (
     <View style={{ width: w, height: h }}>
       <BoardBg bg="adacayi" w={w} h={h} />
-      <View style={[{ position: 'absolute', left: wide ? 34 : (w - p) / 2, top: wide ? 26 : 24, width: p, height: ph, backgroundColor: '#fff', padding: 13, paddingBottom: 0, transform: [{ rotate: '-3deg' }] }, shadow(2)]}>
-        <Picture src={item.src} style={{ width: '100%', height: ph - 78 }} />
+      <View style={[{ position: 'absolute', left: wide ? 34 + (250 - p) / 2 : (w - p) / 2, top: (wide ? 26 : 24) + (218 - ih) / 2, width: p, height: ph, backgroundColor: '#fff', padding: 13, paddingBottom: 0, transform: [{ rotate: '-3deg' }] }, shadow(2)]}>
+        <Picture src={item.src} style={{ width: iw, height: ih }} />
         <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 40, lineHeight: 60, paddingHorizontal: 12, textAlign: 'center', color: C.ink }}>{item.caption || item.goal?.title}</Text>
       </View>
-      <View style={{ position: 'absolute', left: wide ? 100 : 110, top: 8, transform: [{ rotate: '-6deg' }] }}><TapeStrip id="mercan" w={118} h={32} /></View>
+      <View style={{ position: 'absolute', left: wide ? 100 : 110, top: 8 + (218 - ih) / 2, transform: [{ rotate: '-6deg' }] }}><TapeStrip id="mercan" w={118} h={32} /></View>
       {wide && (
         <View style={{ position: 'absolute', left: 322, right: 30, top: 26, bottom: 26, justifyContent: 'center', gap: 14 }}>
           <Text allowFontScaling={false} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 50, lineHeight: 54, color: C.ink }}>{item.goal?.affirmation || item.goal?.title}</Text>
@@ -103,7 +124,7 @@ export function BoardWidgetFrame({ board }: { board: Board }) {
   return (
     <View style={{ width: 360, height: 380 }}>
       <BoardBg bg={board.bg} w={360} h={380} />
-      <View style={{ position: 'absolute', left: (360 - 240) / 2, top: 10 }}><BoardView board={board} width={240} full /></View>
+<BoardView board={arrange(board, board.arr ?? 'loose', 0, { H: 380 / 360, top: 0.03, bottom: 1.025 })} width={360} full bleed />
     </View>
   );
 }

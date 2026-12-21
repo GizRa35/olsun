@@ -6,15 +6,16 @@ import { Picture } from './BoardView';
 import { GOALS } from './goals';
 import { L, pick } from './i18n';
 import { importPhoto } from './media';
+import { SCENE_AR } from './scenes';
 import { searchStock, stockReady, type Stock } from './stock';
 import { C, F } from './theme';
 import type { PhotoItem } from './types';
 import { Btn, Chip, Page, T, tap } from './ui';
 
-export type Picked = { src: string; caption: string; credit?: PhotoItem['credit'] };
+export type Picked = { src: string; ar: number; caption: string; credit?: PhotoItem['credit'] };
 const IDEAS: [string, string][] = [['deniz', 'sea'], ['ev', 'home'], ['ofis', 'office'], ['koşu', 'running'], ['aile', 'family'], ['dağ', 'mountain'], ['kahve', 'coffee'], ['düğün', 'wedding']];
 
-export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (p: Picked) => void }) {
+export function PhotoPicker({ visible, multi, onClose, onPick }: { visible: boolean; multi?: boolean; onClose: () => void; onPick: (p: Picked[]) => void }) {
   const { width } = useWindowDimensions();
   const col = Math.floor((Math.min(width, 600) - 36 - 20) / 3);
   const [q, setQ] = useState('');
@@ -27,15 +28,23 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
   const finish = async (uri: string, w?: number, h?: number, credit?: Picked['credit']) => {
     setBusy(true);
     try {
-      onPick({ src: await importPhoto(uri, w, h), caption: '', credit });
+      onPick([{ ...(await importPhoto(uri, w, h)), caption: '', credit }]);
     } catch {
       Alert.alert(L('Fotoğraf eklenemedi', 'Couldn’t add the photo'), L('Bağlantını kontrol edip yeniden dene.', 'Check your connection and try again.'));
     }
     setBusy(false);
   };
   const gallery = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (!r.canceled) finish(r.assets[0].uri, r.assets[0].width, r.assets[0].height);
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsMultipleSelection: !!multi, orderedSelection: true, selectionLimit: multi ? 12 : 1 });
+    if (r.canceled) return;
+    setBusy(true);
+    const ok: Picked[] = [];
+    for (const a of r.assets) {
+      try { ok.push({ ...(await importPhoto(a.uri, a.width, a.height)), caption: '' }); } catch {}
+    }
+    setBusy(false);
+    if (ok.length) onPick(ok);
+    if (ok.length < r.assets.length) Alert.alert(L('Bazı fotoğraflar eklenemedi', 'Some photos couldn’t be added'), L('iCloud’da duruyorlarsa önce telefonuna indir, sonra yeniden dene.', 'If they are in iCloud, download them to your phone and try again.'));
   };
   const search = async (text: string, more = false) => {
     if (!text.trim()) return;
@@ -55,7 +64,7 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
   return (
     <Page visible={visible} onClose={onClose} title={L('Fotoğraf seç', 'Choose a photo')} scroll={false}>
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16, paddingBottom: 50, maxWidth: 600, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-        <Btn label={L('Galerimden seç', 'Choose from my photos')} icon="photo" onPress={gallery} />
+        <Btn label={multi ? L('Galerimden seç (birden fazla olur)', 'Choose from my photos (pick several)') : L('Galerimden seç', 'Choose from my photos')} icon="photo" onPress={gallery} />
         {stockReady && (
           <View style={{ gap: 10 }}>
             <TextInput
@@ -93,7 +102,7 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
         <T kind="h">{L('Hazır fotoğraflar', 'Ready photos')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {GOALS.map((g) => (
-            <Pressable key={g.id} accessibilityRole="imagebutton" accessibilityLabel={pick(g.short)} onPress={() => { tap(); onPick({ src: `scene:${g.scene}`, caption: pick(g.short) }); }}>
+            <Pressable key={g.id} accessibilityRole="imagebutton" accessibilityLabel={pick(g.short)} onPress={() => { tap(); onPick([{ src: `scene:${g.scene}`, ar: SCENE_AR[g.scene] ?? 1, caption: pick(g.short) }]); }}>
               <Picture src={`scene:${g.scene}`} style={{ width: col, height: col }} radius={6} />
             </Pressable>
           ))}

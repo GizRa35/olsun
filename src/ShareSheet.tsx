@@ -6,14 +6,14 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, useWindowDimen
 
 import { encodeVideo, videoReady } from '../modules/board-video';
 import { captureNode } from './capture';
-import { FOCUS_SECONDS, SLIDE_SECONDS, slidesOf } from './Focus';
+import { SLIDE_SECONDS, slidesOf } from './Focus';
 import { CoverFrame, FORMATS, ShareFrame, SlideFrame, type Format } from './frames';
 import { L } from './i18n';
 import { trackOf } from './sound';
 import { getState, uid } from './store';
 import { C, F } from './theme';
 import type { Board } from './types';
-import { Btn, Page, T, tap } from './ui';
+import { Btn, Chip, Page, T, tap } from './ui';
 
 const NAMES: Record<Format, [string, string]> = {
   story: ['Hikâye', 'Story'],
@@ -22,9 +22,13 @@ const NAMES: Record<Format, [string, string]> = {
   wall: ['Duvar kâğıdı', 'Wallpaper'],
 };
 
-/** 60 saniyelik, müzikli 1080x1920 video */
-export async function makeVideo(board: Board, mark: boolean, onProgress: (p: number) => void): Promise<string> {
-  const count = FOCUS_SECONDS / SLIDE_SECONDS - 2;
+export const VIDEO_LENGTHS = [15, 30, 60];
+/** Müzikli 1080x1920 video; fotoğrafların duruş süresi fotoğraf sayısına göre ayarlanır */
+export async function makeVideo(board: Board, mark: boolean, seconds: number, look: { fit: boolean; seed: number }, onProgress: (p: number) => void): Promise<string> {
+  const photos = board.items.filter((i) => i.type === 'photo').length;
+  // süre yettiğince bütün fotoğraflar görünsün
+  const count = Math.max(Math.ceil(seconds / SLIDE_SECONDS) - 2, Math.min(photos, Math.floor(seconds / 1.8) - 2), Math.round(seconds / 4) - 2);
+  const each = seconds / (count + 2);
   const slides = slidesOf(board, count);
   const cache = new Map<string, string>();
   const images: string[] = [];
@@ -36,16 +40,16 @@ export async function makeVideo(board: Board, mark: boolean, onProgress: (p: num
       cache.set(key, u);
     }
     images.push(u);
-    onProgress((images.length / (count + 2)) * 0.25);
+    onProgress((images.length / (count + 2)) * 0.3);
   };
   const tapes = ['mercan', 'hardal', 'gok', 'krem', 'yesil'];
-  await shot('cover', <CoverFrame board={board} w={360} />);
+  await shot('cover', <CoverFrame board={board} w={360} {...look} />);
   for (const [i, s] of slides.entries()) await shot(s.id, <SlideFrame item={s} w={360} bg={board.bg} tape={tapes[i % 5]} />);
-  await shot('outro', <CoverFrame board={board} w={360} outro={mark} />);
+  await shot('outro', <CoverFrame board={board} w={360} outro={mark} {...look} />);
   const music = Asset.fromModule(trackOf(getState().music).src);
   await music.downloadAsync();
   const out = new File(Paths.cache, `olsun-${uid()}.mp4`);
-  const uri = await encodeVideo({ images, seconds: SLIDE_SECONDS, audio: music.localUri, output: out.uri, width: 1080, height: 1920 }, (p) => onProgress(0.25 + p * 0.75));
+  const uri = await encodeVideo({ images, seconds: each, audio: music.localUri, output: out.uri, width: 1080, height: 1920 }, (p) => onProgress(0.3 + p * 0.7));
   cache.forEach((u) => { try { new File(u).delete(); } catch {} });
   return uri;
 }
@@ -55,6 +59,9 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
   const [format, setFormat] = useState<Format>('story');
   const [mark, setMark] = useState(true);
   const [busy, setBusy] = useState<null | 'image' | number>(null);
+  const [fit, setFit] = useState(true);
+  const [seed, setSeed] = useState(0);
+  const [len, setLen] = useState(15);
   const showMark = !premium || mark;
   const f = FORMATS[format];
   const scale = Math.min((win.height * 0.42) / f.h, (Math.min(win.width, 460) - 60) / f.w);
@@ -62,7 +69,7 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
   const image = async () => {
     setBusy('image');
     try {
-      let uri = await captureNode(<ShareFrame board={board} format={format} mark={showMark} />, f.w, f.h, f.out);
+      let uri = await captureNode(<ShareFrame board={board} format={format} mark={showMark} fit={fit} seed={seed} />, f.w, f.h, f.out);
       if (!uri.startsWith('file:')) uri = `file://${uri}`;
       setBusy(null);
       await Sharing.shareAsync(uri, { mimeType: 'image/jpeg', UTI: 'public.jpeg', dialogTitle: board.name });
@@ -76,7 +83,7 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
     if (!slidesOf(board, 1).length) return Alert.alert(L('Önce fotoğraf ekle', 'Add a photo first'));
     setBusy(0);
     try {
-      const uri = await makeVideo(board, showMark, (p) => setBusy(Math.min(0.99, p)));
+      const uri = await makeVideo(board, showMark, len, { fit, seed }, (p) => setBusy(Math.min(0.99, p)));
       setBusy(null);
       await Sharing.shareAsync(uri, { mimeType: 'video/mp4', UTI: 'public.mpeg-4', dialogTitle: board.name });
     } catch {
@@ -89,7 +96,7 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
     <Page visible onClose={onClose} title={L('Paylaş', 'Share')} scroll={false}>
       <ScrollView contentContainerStyle={{ padding: 18, gap: 16, paddingBottom: 40, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
         <View style={{ alignItems: 'center', justifyContent: 'center', height: win.height * 0.42 }}>
-          <View style={{ overflow: 'hidden', borderRadius: 10 }}><ShareFrame board={board} format={format} mark={showMark} scale={scale} /></View>
+          <View style={{ overflow: 'hidden', borderRadius: 10 }}><ShareFrame board={board} format={format} mark={showMark} scale={scale} fit={fit} seed={seed} preview /></View>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {(Object.keys(FORMATS) as Format[]).map((k) => {
@@ -102,6 +109,11 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
               </Pressable>
             );
           })}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Chip label={L('Ekrana göre diz', 'Fit to this size')} on={fit} onPress={() => { if (fit) setSeed(seed + 1); else setFit(true); }} />
+          <Chip label={L('Panomdaki gibi', 'As on my board')} on={!fit} onPress={() => setFit(false)} />
+          {fit && <Chip label={L('Başka yerleşim', 'Another look')} onPress={() => setSeed(seed + 1)} />}
         </View>
         <Pressable onPress={() => (premium ? setMark(!mark) : onNeedPro())} accessible={false} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <View style={{ flex: 1 }}>
@@ -118,7 +130,13 @@ export function ShareSheet({ board, premium, onNeedPro, onClose, start = 'image'
         ) : (
           <View style={{ gap: 10, flexDirection: start === 'video' ? 'column-reverse' : 'column' }}>
             <Btn label={L('Görseli paylaş', 'Share image')} icon="share" onPress={image} busy={busy === 'image'} kind={start === 'video' ? 'light' : 'ink'} />
-            {(videoReady || __DEV__) && <Btn label={premium ? L('1 dakikalık video yap', 'Make a 1-minute video') : L('1 dakikalık video yap (Pro)', 'Make a 1-minute video (Pro)')} icon="film" onPress={video} kind={start === 'video' ? 'ink' : 'light'} />}
+            {(videoReady || __DEV__) && (
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="radiogroup">
+                <T kind="small">{L('Video süresi', 'Video length')}</T>
+                {VIDEO_LENGTHS.map((n) => <Chip key={n} label={L(`${n} sn`, `${n} s`)} on={len === n} onPress={() => setLen(n)} />)}
+              </View>
+            )}
+            {(videoReady || __DEV__) && <Btn label={premium ? L('Müzikli video yap', 'Make a video with music') : L('Müzikli video yap (Pro)', 'Make a video with music (Pro)')} icon="film" onPress={video} kind={start === 'video' ? 'ink' : 'light'} />}
           </View>
         )}
         {busy === 'image' && <ActivityIndicator color={C.ink} />}

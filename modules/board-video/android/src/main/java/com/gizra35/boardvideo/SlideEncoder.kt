@@ -31,7 +31,7 @@ class SlideEncoder(
 ) {
   private val fps = 30
   private val per = (seconds * fps).toInt()
-  private val fade = (0.8 * fps).toInt()
+  private val fade = (minOf(0.8, seconds * 0.3) * fps).toInt()
   private val total = per * images.size
 
   private lateinit var codec: MediaCodec

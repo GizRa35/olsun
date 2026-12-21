@@ -1,8 +1,11 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
 
-import { uid } from './store';
+import { photoH } from './arrange';
+import { SCENE_AR } from './scenes';
+import { getState, setState, uid } from './store';
+import type { Item } from './types';
 
 /**
  * Fotoğraf ve ses dosyaları. Durumda yalnızca dosya adı tutulur
@@ -19,8 +22,8 @@ export const isScene = (src: string) => src.startsWith('scene:');
 export const sceneId = (src: string) => src.slice(6);
 
 /** Fotoğrafı en çok 1600 piksele küçültüp uygulama klasörüne kopyalar */
-export async function importPhoto(uri: string, width?: number, height?: number): Promise<string> {
-  if (web) return uri;
+export async function importPhoto(uri: string, width?: number, height?: number): Promise<{ src: string; ar: number }> {
+  if (web) return { src: uri, ar: width && height ? width / height : await ratioOf(uri) };
   let local = uri;
   if (/^https?:/.test(uri)) {
     const tmp = new File(Paths.cache, `${uid()}.jpg`);
@@ -32,10 +35,16 @@ export async function importPhoto(uri: string, width?: number, height?: number):
     if (probe.width >= probe.height) ctx.resize({ width: 1600 });
     else ctx.resize({ height: 1600 });
   }
-  const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.84 });
+  const done = await ctx.renderAsync();
+  const out = await done.saveAsync({ format: SaveFormat.JPEG, compress: 0.84 });
   const name = `f-${uid()}.jpg`;
   await new File(out.uri).copy(new File(dir(), name));
-  return name;
+  return { src: name, ar: done.width / done.height };
+}
+/** Eski panolardaki fotoğrafların oranı */
+export function ratioOf(src: string): Promise<number> {
+  if (isScene(src)) return Promise.resolve(SCENE_AR[sceneId(src)] ?? 1);
+  return new Promise((ok) => Image.getSize(mediaUri(src), (w, h) => ok(h ? w / h : 1), () => ok(1)));
 }
 export async function importVoice(uri: string): Promise<string> {
   if (web) return uri;
@@ -58,4 +67,19 @@ export function cleanMedia(used: Set<string>) {
   try {
     for (const f of dir().list()) if (f instanceof File && !used.has(f.name)) f.delete();
   } catch {}
+}
+
+/** Oran bilgisi olmayan eski fotoğraflar: çerçeve fotoğrafın kendi oranına çekilir (ilk açılışta bir kez) */
+export async function fixRatios() {
+  const { boards } = getState();
+  if (!boards.some((b) => b.items.some((i) => i.type === 'photo' && !i.ar))) return;
+  const next = await Promise.all(boards.map(async (b) => ({
+    ...b,
+    items: await Promise.all(b.items.map(async (i): Promise<Item> => {
+      if (i.type !== 'photo' || i.ar) return i;
+      const ar = await ratioOf(i.src);
+      return { ...i, ar, h: i.cell === undefined ? photoH({ ...i, ar }, i.w) : i.h };
+    })),
+  })));
+  setState({ boards: next });
 }

@@ -25,7 +25,7 @@ import { Focus } from './src/Focus';
 import { GoalCard } from './src/GoalCard';
 import { L } from './src/i18n';
 import { Icon } from './src/icons';
-import { cleanMedia } from './src/media';
+import { cleanMedia, fixRatios } from './src/media';
 import { onOpenGoal, reschedule } from './src/notify';
 import { Onboarding } from './src/Onboarding';
 import { Paywall } from './src/Paywall';
@@ -90,6 +90,7 @@ export default function App() {
     };
     (async () => {
       await loadState();
+      await fixRatios();
       const s = getState();
       cleanMedia(usedMedia(s));
       setLoaded(true);
@@ -102,7 +103,7 @@ export default function App() {
       handleUrl(first);
       if (process.env.EXPO_PUBLIC_DENEME === '1' && (Platform.OS === 'ios' || first?.includes('tur'))) {
         const b = () => getState().boards[0];
-        runTour({ tab: setTab, goal: setGoal, edit: (on) => setEdit(on ? b() : null), focus: (on) => setFocus(on ? b() : null), share: (on) => setShare(on ? { id: b().id, start: 'image' } : null), video: () => makeVideo(b(), true, () => {}) });
+        runTour({ tab: setTab, goal: setGoal, edit: (on) => setEdit(on ? b() : null), focus: (on) => setFocus(on ? b() : null), share: (on) => setShare(on ? { id: b().id, start: 'image' } : null), video: () => makeVideo(b(), true, 60, { fit: true, seed: 0 }, () => {}) });
       }
       let sig = JSON.stringify([s.boards, s.focus]);
       // hedefler değişince bildirim ve widget birkaç saniye sonra yenilenir

@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import ExpoModulesCore
 import UIKit
 
@@ -43,7 +44,7 @@ public class BoardVideoModule: Module {
     let w = o.width
     let h = o.height
     let per = Int(o.seconds * Double(fps))
-    let fade = Int(0.8 * Double(fps))
+    let fade = Int(min(0.8, o.seconds * 0.3) * Double(fps))
     let total = per * o.images.count
 
     let writer = try AVAssetWriter(outputURL: output, fileType: .mp4)
@@ -54,6 +55,9 @@ public class BoardVideoModule: Module {
       AVVideoHeightKey: h,
       AVVideoCompressionPropertiesKey: [
         AVVideoAverageBitRateKey: 5_000_000,
+        AVVideoExpectedSourceFrameRateKey: fps,
+        AVVideoMaxKeyFrameIntervalKey: fps * 2,
+        AVVideoAllowFrameReorderingKey: false,
         AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
       ]
     ])
@@ -62,7 +66,8 @@ public class BoardVideoModule: Module {
       kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
       kCVPixelBufferWidthKey as String: w,
       kCVPixelBufferHeightKey as String: h,
-      kCVPixelBufferCGBitmapContextCompatibilityKey as String: true
+      kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+      kCVPixelBufferMetalCompatibilityKey as String: true
     ])
     writer.add(video)
 
@@ -114,51 +119,67 @@ public class BoardVideoModule: Module {
       audioDone.signal()
     }
 
-    var cache: [Int: CGImage] = [:]
-    func image(_ i: Int) throws -> CGImage {
+    // Kareler ekran kartında (Metal) çizilir; renk dönüşümü yapılmadığı için hızlıdır
+    let gpu = CIContext(options: [.workingColorSpace: NSNull(), .cacheIntermediates: false])
+    let frame = CGRect(x: 0, y: 0, width: w, height: h)
+    let srgb = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    var cache: [Int: CIImage] = [:]
+    var known: [URL: CIImage] = [:]
+    func image(_ i: Int) throws -> CIImage {
       if let c = cache[i] { return c }
-      guard let img = UIImage(contentsOfFile: o.images[i].path)?.cgImage else { throw fail("görsel okunamadı") }
-      cache = cache.filter { abs($0.key - i) <= 1 }
-      cache[i] = img
-      return img
+      let url = o.images[i]
+      if let k = known[url] { cache[i] = k; return k }
+      guard let img = UIImage(contentsOfFile: url.path)?.cgImage else { throw fail("görsel okunamadı") }
+      // Görsel bir kez açılıp ekran kartının okuyabildiği belleğe konur
+      var store: CVPixelBuffer?
+      CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, [
+        kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+        kCVPixelBufferMetalCompatibilityKey as String: true
+      ] as CFDictionary, &store)
+      guard let pb = store else { throw fail("bellek") }
+      CVPixelBufferLockBaseAddress(pb, [])
+      guard let ctx = CGContext(
+        data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8,
+        bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: srgb,
+        bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+      ) else { CVPixelBufferUnlockBaseAddress(pb, []); throw fail("çizim") }
+      ctx.interpolationQuality = .high
+      ctx.draw(img, in: frame)
+      CVPixelBufferUnlockBaseAddress(pb, [])
+      let ci = CIImage(cvPixelBuffer: pb, options: [.colorSpace: NSNull()])
+      known[url] = ci
+      cache[i] = ci
+      return ci
     }
 
-    func draw(_ ctx: CGContext, _ i: Int, _ local: Int, _ alpha: CGFloat) throws {
+    func slide(_ i: Int, _ local: Int) throws -> CIImage {
       let t = CGFloat(local) / CGFloat(per + fade)
       let z = i % 2 == 0 ? 1 + 0.06 * t : 1.06 - 0.06 * t
-      let dw = CGFloat(w) * z
-      let dh = CGFloat(h) * z
-      ctx.setAlpha(alpha)
-      ctx.draw(try image(i), in: CGRect(x: (CGFloat(w) - dw) / 2, y: (CGFloat(h) - dh) / 2, width: dw, height: dh))
+      let move = CGAffineTransform(translationX: CGFloat(w) / 2 * (1 - z), y: CGFloat(h) / 2 * (1 - z)).scaledBy(x: z, y: z)
+      return try image(i).clampedToExtent().transformed(by: move).cropped(to: frame)
     }
 
     for f in 0..<total {
       try autoreleasepool {
         while !video.isReadyForMoreMediaData {
           if writer.status == .failed { throw writer.error ?? fail("yazma durdu") }
-          Thread.sleep(forTimeInterval: 0.004)
+          Thread.sleep(forTimeInterval: 0.001)
         }
         guard let pool = adaptor.pixelBufferPool else { throw writer.error ?? fail("bellek") }
         var buffer: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
         guard let pb = buffer else { throw fail("bellek") }
-        CVPixelBufferLockBaseAddress(pb, [])
-        defer { CVPixelBufferUnlockBaseAddress(pb, []) }
-        guard let ctx = CGContext(
-          data: CVPixelBufferGetBaseAddress(pb), width: w, height: h, bitsPerComponent: 8,
-          bytesPerRow: CVPixelBufferGetBytesPerRow(pb), space: CGColorSpaceCreateDeviceRGB(),
-          bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
-        ) else { throw fail("çizim") }
-        ctx.interpolationQuality = .medium
         let i = f / per
         let local = f % per
+        var out = try slide(i, local)
         // önceki görsel sönerken yenisi belirir
-        if i > 0 && local < fade {
-          try draw(ctx, i - 1, per + local, 1)
-          try draw(ctx, i, local, CGFloat(local) / CGFloat(fade))
-        } else {
-          try draw(ctx, i, local, 1)
+        if i > 0 && local < fade, let mix = CIFilter(name: "CIDissolveTransition") {
+          mix.setValue(try slide(i - 1, per + local), forKey: kCIInputImageKey)
+          mix.setValue(out, forKey: kCIInputTargetImageKey)
+          mix.setValue(NSNumber(value: Double(local) / Double(fade)), forKey: kCIInputTimeKey)
+          out = mix.outputImage?.cropped(to: frame) ?? out
         }
+        gpu.render(out, to: pb, bounds: frame, colorSpace: nil)
         if !adaptor.append(pb, withPresentationTime: CMTime(value: CMTimeValue(f), timescale: CMTimeScale(fps))) {
           throw writer.error ?? fail("kare yazılamadı")
         }

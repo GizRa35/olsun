@@ -1,7 +1,9 @@
 import { memo, type ReactNode } from 'react';
-import { Image, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect, SvgXml } from 'react-native-svg';
 
+import { capOf, FRAMES } from './arrange';
+import { useImageWait } from './imageWait';
 import { L } from './i18n';
 import { cellRect, FREE, LAYOUTS } from './layouts';
 import { isScene, mediaUri, sceneId } from './media';
@@ -9,24 +11,34 @@ import { SCENES } from './scenes';
 import { STICKERS, TAPES } from './stickerData';
 import { progressOf, useStore } from './store';
 import { bgOf, C, F, fontOf, shadow } from './theme';
-import { BOARD_H, textHeight, type Board, type Item, type PhotoItem } from './types';
+import { BOARD_H, textHeight, type Board, type Frame, type Item, type PhotoItem } from './types';
 
-/** Kullanıcının fotoğrafı ya da hazır fotoğraf; kutuyu tamamen doldurur */
-export const Picture = memo(function Picture({ src, style, radius = 0 }: { src: string; style?: StyleProp<ViewStyle>; radius?: number }) {
+export type Crop = { w: number; h: number; ar?: number; fx?: number; fy?: number; fz?: number };
+/** Kullanıcının fotoğrafı ya da hazır fotoğraf; kutuyu tamamen doldurur. crop verilirse görünen kısım kaydırılabilir. */
+export const Picture = memo(function Picture({ src, style, radius = 0, crop }: { src: string; style?: StyleProp<ViewStyle>; radius?: number; crop?: Crop }) {
+  const loaded = useImageWait();
+  let img: ImageStyle = { width: '100%', height: '100%' };
+  if (crop?.ar) {
+    const wide = crop.ar > crop.w / crop.h;
+    const z = crop.fz ?? 1;
+    const iw = (wide ? crop.h * crop.ar : crop.w) * z;
+    const ih = (wide ? crop.h : crop.w / crop.ar) * z;
+    img = { position: 'absolute', width: iw, height: ih, left: -(iw - crop.w) * (crop.fx ?? 0.5), top: -(ih - crop.h) * (crop.fy ?? 0.5) };
+  }
   return (
     <View style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: '#E7ECE2' }, style]}>
-      <Image source={isScene(src) ? (SCENES[sceneId(src)] ?? SCENES.deniz) : { uri: mediaUri(src) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" fadeDuration={0} />
+      <Image source={isScene(src) ? (SCENES[sceneId(src)] ?? SCENES.deniz) : { uri: mediaUri(src) }} style={img} resizeMode="cover" fadeDuration={0} onLoad={loaded} onError={loaded} />
     </View>
   );
 });
 
 /** Polaroid gibi "banyo olan" fotoğraf: ilerleme arttıkça rengi gelir */
-export function Developing({ src, progress, style, radius }: { src: string; progress: number; style?: StyleProp<ViewStyle>; radius?: number }) {
-  if (progress >= 1) return <Picture src={src} style={style} radius={radius} />;
+export function Developing({ src, progress, style, radius, crop }: { src: string; progress: number; style?: StyleProp<ViewStyle>; radius?: number; crop?: Crop }) {
+  if (progress >= 1) return <Picture src={src} style={style} radius={radius} crop={crop} />;
   return (
     <View style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: '#DFE3D8' }, style]}>
       <View style={{ flex: 1, opacity: 0.5 + 0.5 * progress, filter: [{ saturate: 0.22 + 0.78 * progress }] }}>
-        <Picture src={src} style={{ flex: 1 }} />
+        <Picture src={src} style={{ flex: 1 }} crop={crop} />
       </View>
     </View>
   );
@@ -87,43 +99,104 @@ export const TapeStrip = memo(function TapeStrip({ id, w, h }: { id: string; w: 
   );
 });
 
-function PhotoBody({ item, w, h, progress, hideStamp }: { item: PhotoItem; w: number; h: number; progress: number; hideStamp?: boolean }) {
-  const done = item.goal?.achievedAt;
-  const stamp = done && !hideStamp ? (
-    <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-      <Stamp size={Math.min(w, h * 1.1)} at={done} />
-    </View>
-  ) : null;
-  if (item.frame === 'polaroid') {
-    const p = w * 0.06;
-    const cap = Math.max(0, h - (w - 2 * p) - p);
-    const tall = cap < w * 0.1; // ızgara hücresinde alan dar olabilir
+/** Kenarı tırtıklı pul ve yırtık kâğıt için yol */
+function edgePath(w: number, h: number, kind: 'pul' | 'yirtik') {
+  if (kind === 'pul') {
+    const r = Math.min(w, h) * 0.024;
+    const nx = Math.max(6, Math.round(w / (r * 3.6)));
+    const ny = Math.max(6, Math.round(h / (r * 3.6)));
+    const sx = w / nx;
+    const sy = h / ny;
+    let d = 'M0 0';
+    for (let i = 0; i < nx; i++) d += `h${sx / 2 - r}a${r} ${r} 0 0 0 ${2 * r} 0h${sx / 2 - r}`;
+    for (let i = 0; i < ny; i++) d += `v${sy / 2 - r}a${r} ${r} 0 0 0 0 ${2 * r}v${sy / 2 - r}`;
+    for (let i = 0; i < nx; i++) d += `h${-(sx / 2 - r)}a${r} ${r} 0 0 0 ${-2 * r} 0h${-(sx / 2 - r)}`;
+    for (let i = 0; i < ny; i++) d += `v${-(sy / 2 - r)}a${r} ${r} 0 0 0 0 ${-2 * r}v${-(sy / 2 - r)}`;
+    return d + 'Z';
+  }
+  const amp = Math.min(w, h) * 0.022;
+  const j = (i: number) => (Math.sin(i * 12.9898) * 43758.5453) % 1; // sabit "rastgele"
+  const pts: string[] = [];
+  const n = 16;
+  for (let i = 0; i <= n; i++) pts.push(`${(w * i) / n} ${Math.abs(j(i + 1)) * amp}`);
+  for (let i = 1; i <= n; i++) pts.push(`${w - Math.abs(j(i + 31)) * amp} ${(h * i) / n}`);
+  for (let i = 1; i <= n; i++) pts.push(`${w - (w * i) / n} ${h - Math.abs(j(i + 67)) * amp * 1.4}`);
+  for (let i = 1; i < n; i++) pts.push(`${Math.abs(j(i + 97)) * amp} ${h - (h * i) / n}`);
+  return `M${pts.join('L')}Z`;
+}
+
+/** Çerçevenin fotoğraf altındaki kâğıdı */
+const FrameBack = memo(function FrameBack({ frame, w, h }: { frame: Frame; w: number; h: number }) {
+  if (frame === 'pul' || frame === 'yirtik') {
+    const d = edgePath(w, h, frame);
+    const o = Math.max(1, w * 0.012);
     return (
-      <View style={[{ width: w, height: h, backgroundColor: '#fff', padding: p, paddingBottom: 0 }, shadow(1)]}>
-        <Developing src={item.src} progress={progress} style={tall ? { width: w - 2 * p, height: h - p - w * 0.16 } : { width: w - 2 * p, height: Math.min(w - 2 * p, h - p - w * 0.16) }} />
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.hand, fontSize: w * 0.135, color: C.ink, lineHeight: w * 0.16, paddingHorizontal: w * 0.05 }}>
-            {item.caption}
-          </Text>
-        </View>
-        {stamp}
-      </View>
+      <Svg width={w} height={h + o} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <Path d={d} fill="rgba(27,43,32,.2)" transform={`translate(0 ${o})`} />
+        <Path d={d} fill={frame === 'pul' ? '#FFFFFF' : '#FBF7EC'} />
+      </Svg>
     );
   }
-  const print = item.frame === 'print';
-  const inset = print ? w * 0.045 : 0;
-  const r = item.frame === 'round' ? Math.min(w, h) * 0.14 : 0;
+  if (frame === 'film') {
+    const n = Math.max(4, Math.round(h / (w * 0.115)));
+    const s = h / n;
+    const holes: ReactNode[] = [];
+    for (let i = 0; i < n; i++) for (const x of [w * 0.035, w * 0.905]) holes.push(<Rect key={`${i}-${x}`} x={x} y={s * (i + 0.24)} width={w * 0.06} height={s * 0.52} rx={w * 0.012} fill="#F4F1E8" />);
+    return <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}><Rect width={w} height={h} rx={w * 0.015} fill="#22252A" />{holes}</Svg>;
+  }
+  return null;
+});
+/** Fotoğrafın üstüne binen ayrıntılar */
+const FrameFront = memo(function FrameFront({ frame, w, h }: { frame: Frame; w: number; h: number }) {
+  if (frame === 'kose') {
+    const c = w * 0.15;
+    const m = w * 0.055;
+    const tri = [`M${m} ${m}h${c}l${-c} ${c}z`, `M${w - m} ${m}v${c}l${-c} ${-c}z`, `M${m} ${h - m}v${-c}l${c} ${c}z`, `M${w - m} ${h - m}h${-c}l${c} ${-c}z`];
+    return <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>{tri.map((d) => <Path key={d} d={d} fill="#5B4636" />)}</Svg>;
+  }
+  if (frame === 'altin') {
+    const a = w * 0.022;
+    const z = w * 0.07;
+    return (
+      <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <Rect x={a} y={a} width={w - 2 * a} height={h - 2 * a} fill="none" stroke="#C6992F" strokeWidth={w * 0.022} />
+        <Rect x={z} y={z} width={w - 2 * z} height={h - 2 * z} fill="none" stroke="#E2C26A" strokeWidth={Math.max(0.6, w * 0.007)} />
+      </Svg>
+    );
+  }
+  return null;
+});
+
+/** Fotoğraf + çerçeve + alt yazı. Yükseklik frameH ile verilirse fotoğraf kesilmez. */
+export function FramedPhoto({ item, w, h, progress = 1, stampAt, caption = item.caption, e = 1 }: { item: Pick<PhotoItem, 'src' | 'frame' | 'ar' | 'fx' | 'fy' | 'fz' | 'cell'> & { caption: string }; w: number; h: number; progress?: number; stampAt?: number; caption?: string; e?: number }) {
+  const frame = FRAMES[item.frame] ? item.frame : 'polaroid';
+  const f = FRAMES[frame];
+  const x = f.x * w;
+  const t = f.t * w;
+  const cell = item.cell !== undefined;
+  const cap = frame === 'polaroid' && cell ? Math.max(w * 0.17, Math.min(w * 0.26, h * 0.2)) : capOf(frame, caption) * w; // dar hücrede yazı payı küçülür
+  const pw = w - 2 * x;
+  const ph = Math.max(1, h - t - cap);
+  const r = frame === 'round' ? Math.min(w, h) * 0.14 : 0;
+  const arch = frame === 'kemer';
+  const solid = frame === 'polaroid' || frame === 'print' || frame === 'altin' || frame === 'kose' || arch;
+  const outer: ViewStyle = arch ? { borderTopLeftRadius: w / 2, borderTopRightRadius: w / 2 } : { borderRadius: r };
+  const inner: ViewStyle = arch ? { borderTopLeftRadius: pw / 2, borderTopRightRadius: pw / 2 } : {};
   return (
-    <View style={[{ width: w, height: h, padding: inset, backgroundColor: print ? '#fff' : undefined, borderRadius: r }, print && shadow(1)]}>
-      <Developing src={item.src} progress={progress} style={{ flex: 1 }} radius={r} />
-      {item.caption ? (
-        <View style={{ position: 'absolute', left: inset + w * 0.04, bottom: inset + w * 0.04, maxWidth: '88%', backgroundColor: '#fff', paddingHorizontal: Math.min(w, h) * 0.05, paddingVertical: 1 }}>
-          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.hand, fontSize: Math.min(w * 0.135, h * 0.14), color: C.ink, paddingHorizontal: 2 }}>
-            {item.caption}
-          </Text>
+    <View style={[{ width: w, height: h }, outer, solid && { backgroundColor: frame === 'kose' ? '#F1E7D3' : '#fff' }, (solid || frame === 'film') && shadow(e), frame === 'film' && { backgroundColor: '#22252A' }]}>
+      <FrameBack frame={frame} w={w} h={h} />
+      <Developing src={item.src} progress={progress} radius={arch ? undefined : r} crop={{ w: pw, h: ph, ar: item.ar, fx: item.fx, fy: item.fy, fz: item.fz }} style={[{ position: 'absolute', left: x, top: t, width: pw, height: ph }, inner]} />
+      <FrameFront frame={frame} w={w} h={h} />
+      {frame === 'polaroid' ? (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: cap, alignItems: 'center', justifyContent: 'center' }}>
+          <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: w * 0.135, color: C.ink, lineHeight: w * 0.17, paddingHorizontal: w * 0.05 }}>{caption}</Text>
+        </View>
+      ) : caption ? (
+        <View style={{ position: 'absolute', left: x + w * 0.04, bottom: cap + w * 0.04, maxWidth: '82%', backgroundColor: '#fff', paddingHorizontal: Math.min(w, h) * 0.05, paddingVertical: 1 }}>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.hand, fontSize: Math.min(w * 0.125, h * 0.14), color: C.ink, paddingHorizontal: 2 }}>{caption}</Text>
         </View>
       ) : null}
-      {stamp}
+      {stampAt ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Stamp size={Math.min(w, h * 1.1)} at={stampAt} /></View> : null}
     </View>
   );
 }
@@ -143,7 +216,7 @@ export const ItemBody = memo(function ItemBody({ item, layout, W, full, hideStam
   const b = itemBox(item, layout);
   const w = b.w * W;
   const h = b.h * W;
-  if (item.type === 'photo') return <PhotoBody item={item} w={w} h={h} progress={full || !effect ? 1 : progressOf(item)} hideStamp={hideStamp} />;
+  if (item.type === 'photo') return <FramedPhoto item={item} w={w} h={h} progress={full || !effect ? 1 : progressOf(item)} stampAt={hideStamp ? undefined : item.goal?.achievedAt} />;
   if (item.type === 'text') {
     const f = fontOf(item.font);
     const label = layout !== FREE; // ızgarada fotoğrafların üstünde okunsun diye beyaz etiket
@@ -190,16 +263,18 @@ export const BoardView = memo(function BoardView({
   board,
   width,
   full,
+  bleed,
   renderItem,
 }: {
   board: Board;
   width: number;
   full?: boolean;
+  bleed?: boolean; // zemin çizilmez, kenardan taşan öğeler kesilmez (hikâye ve duvar kâğıdı)
   renderItem?: (item: Item, node: ReactNode) => ReactNode;
 }) {
   return (
-    <View style={{ width, height: width * BOARD_H, overflow: 'hidden' }}>
-      <BoardBg bg={board.bg} w={width} h={width * BOARD_H} />
+    <View style={{ width, height: width * BOARD_H, overflow: bleed ? 'visible' : 'hidden' }}>
+      {!bleed && <BoardBg bg={board.bg} w={width} h={width * BOARD_H} />}
       <EmptyCells board={board} width={width} quiet={full} />
       {board.items.map((it) => {
         const node = <ItemBody item={it} layout={board.layout} W={width} full={full} />;

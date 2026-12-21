@@ -15,6 +15,8 @@ const P: Record<string, string> = {
   share: 'M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7',
   photo: 'M4 5h16v14H4zM4 16l4.5-4.5L13 16l2.5-2.5L20 18M15.5 9.5h.01',
   text: 'M5 7V5h14v2M12 5v14M9 19h6',
+  frame: 'M3.5 3.5h17v17h-17zM7.5 7.5h9v9h-9z',
+  wand: 'M5 19L15 9M13.5 7.5l3 3M18 3v4M16 5h4M7 4v3M5.5 5.5h3M19 14v3M17.5 15.5h3',
   sticker: 'M12 3a9 9 0 1 0 9 9l-9-9zM12 3c0 6 3 9 9 9M8.5 13.5c1 2 4 2.5 5.5.5',
   tape: 'M3 14L14 3l7 7-11 11zM8 9l7 7',
   layout: 'M4 4h16v16H4zM4 10h16M11 10v10',
