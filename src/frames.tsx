@@ -61,7 +61,7 @@ export function SlideFrame({ item, w, tape, bg = 'adacayi' }: { item: PhotoItem;
       <BoardBg bg={bg} w={w} h={h} />
       <View style={[{ position: 'absolute', left: (w - p) / 2, top: h * 0.12, width: p, backgroundColor: '#fff', padding: p * 0.055, paddingBottom: 0, transform: [{ rotate: '-2deg' }] }, shadow(3)]}>
         <Picture src={item.src} style={{ width: '100%', aspectRatio: 0.92 }} />
-        <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.hand, fontSize: p * 0.125, lineHeight: p * 0.19, paddingHorizontal: p * 0.04, textAlign: 'center', color: C.ink }}>{item.goal?.title || item.caption || ' '}</Text>
+        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: p * 0.125, lineHeight: p * 0.19, paddingHorizontal: p * 0.04, textAlign: 'center', color: C.ink }}>{item.goal?.title || item.caption || ' '}</Text>
         {item.goal?.achievedAt ? <View style={{ position: 'absolute', left: 0, right: 0, top: '32%', alignItems: 'center' }}><Stamp size={p * 0.75} /></View> : null}
       </View>
       <View style={{ position: 'absolute', left: w * 0.33, top: h * 0.12 - w * 0.045, transform: [{ rotate: '-5deg' }] }}><TapeStrip id={tape} w={w * 0.34} h={w * 0.085} /></View>
@@ -87,12 +87,12 @@ export function WidgetFrame({ item, next, wide }: { item: PhotoItem; next: strin
       <BoardBg bg="adacayi" w={w} h={h} />
       <View style={[{ position: 'absolute', left: wide ? 34 : (w - p) / 2, top: wide ? 26 : 24, width: p, height: ph, backgroundColor: '#fff', padding: 13, paddingBottom: 0, transform: [{ rotate: '-3deg' }] }, shadow(2)]}>
         <Picture src={item.src} style={{ width: '100%', height: ph - 78 }} />
-        <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.hand, fontSize: 40, lineHeight: 60, paddingHorizontal: 12, textAlign: 'center', color: C.ink }}>{item.caption || item.goal?.title}</Text>
+        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 40, lineHeight: 60, paddingHorizontal: 12, textAlign: 'center', color: C.ink }}>{item.caption || item.goal?.title}</Text>
       </View>
       <View style={{ position: 'absolute', left: wide ? 100 : 110, top: 8, transform: [{ rotate: '-6deg' }] }}><TapeStrip id="mercan" w={118} h={32} /></View>
       {wide && (
         <View style={{ position: 'absolute', left: 322, right: 30, top: 26, bottom: 26, justifyContent: 'center', gap: 14 }}>
-          <Text allowFontScaling={false} numberOfLines={3} style={{ fontFamily: F.hand, fontSize: 50, lineHeight: 54, color: C.ink }}>{item.goal?.affirmation || item.goal?.title}</Text>
+          <Text allowFontScaling={false} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 50, lineHeight: 54, color: C.ink }}>{item.goal?.affirmation || item.goal?.title}</Text>
           {next ? <Text allowFontScaling={false} numberOfLines={2} style={{ fontFamily: F.bold, fontSize: 25, lineHeight: 32, color: C.ink }}>{L('Sıradaki: ', 'Next: ') + next}</Text> : null}
         </View>
       )}
