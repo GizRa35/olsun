@@ -67,7 +67,7 @@ function plan(aspects: number[], W: number, H: number, g: number, perLine: numbe
     const even = Math.min(...sizes) / Math.max(...sizes);
     // aynı sayıda fotoğraf içeren art arda satırlar tekdüze durur
     const dull = lines.filter((r, i) => i && lines[i - 1].idx.length === r.idx.length).length / lines.length;
-    const score = area + 0.3 * Math.min(0.5, even) - 0.03 * dull + rnd() * noise;
+    const score = area + (n > 8 ? 0.3 * Math.min(0.5, even) : 0.65 * Math.min(0.85, even)) - 0.03 * dull + rnd() * noise;
     if (!best || score > best.score) best = { score, lines: lines.map((r) => ({ ...r, h: r.h * f })), total: raw * f + gaps };
   }
   return best;

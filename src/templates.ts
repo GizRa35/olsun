@@ -1,4 +1,4 @@
-import { frameH } from './arrange';
+import { arrange, frameH } from './arrange';
 import { goalById, GOALS, type Area, type GoalDef } from './goals';
 import { L, pick } from './i18n';
 import { FREE, LAYOUTS, scatter } from './layouts';
@@ -10,7 +10,7 @@ type T2 = [string, string];
 export type Template = { id: string; name: T2; bg: string; layout: string; goals: string[]; tapes: string[]; stickers: string[]; frames?: Frame[]; pro?: boolean };
 
 export const TEMPLATES: Template[] = [
-  { id: 'y27', name: ['2027 Hedefleri', '2027 Goals'], bg: 'adacayi', layout: FREE, goals: ['deniz', 'ev', 'kosu', 'dukkan'], tapes: ['mercan', 'hardal'], stickers: ['yildiz', 'kiraz'] },
+  { id: 'y27', name: ['2027 Hedefleri', '2027 Goals'], bg: 'adacayi', layout: FREE, goals: ['deniz', 'ev', 'kosu', 'dukkan'], tapes: ['mercan', 'hardal'], stickers: ['yildiz', 'kiraz'], frames: ['polaroid'] },
   { id: 'kariyer', name: ['Kariyer', 'Career'], bg: 'gok', layout: FREE, goals: ['masa', 'sahne', 'mezun'], tapes: ['hardal', 'krem'], stickers: ['kahve', 'ok'], frames: ['print', 'polaroid', 'print'] },
   { id: 'seyahat', name: ['Seyahat', 'Travel'], bg: 'mantar', layout: FREE, goals: ['deniz', 'sehir', 'dag', 'araba'], tapes: ['gok', 'mercan'], stickers: ['ucak', 'valiz'], frames: ['pul', 'polaroid'] },
   { id: 'saglik', name: ['Sağlık', 'Health'], bg: 'hardal', layout: 'dort', goals: ['kosu', 'saglik', 'huzur', 'bahce'], tapes: ['yesil'], stickers: ['yaprak', 'gunes'] },
@@ -61,13 +61,15 @@ export function buildBoard(t: Omit<Template, 'id' | 'name' | 'pro'> & { name: T2
     defs.slice(0, n).forEach((d, i) => items.push({ ...photoFrom(d), frame: 'plain', cell: i }));
     t.stickers.slice(0, 1).forEach((s) => items.push({ id: uid(), type: 'sticker', sticker: s, cx: 0.5, cy: t.layout === 'kapak' ? 0.75 : t.layout === 'dokuz' ? 0.51 : 0.75, w: 0.16, h: 0.16, rot: -8 }));
   }
-  return { id: uid(), name: title ?? pick(t.name), bg: t.bg, layout: t.layout, items, createdAt: Date.now(), updatedAt: Date.now() };
+  const made: Board = { id: uid(), name: title ?? pick(t.name), bg: t.bg, layout: t.layout, items, createdAt: Date.now(), updatedAt: Date.now() };
+  // farklı çerçeveli şablonlarda alt yazılar birbirinin altında kalmasın
+  return t.frames ? arrange(made, 'loose') : made;
 }
 
 export const emptyBoard = (): Board => ({ id: uid(), name: L('Yeni panom', 'My new board'), bg: 'adacayi', layout: FREE, items: [], createdAt: Date.now(), updatedAt: Date.now() });
 
 /** İlk kurulumda seçilen hedeflerden pano kurar */
 export function boardFromGoals(ids: string[]): Board {
-  return buildBoard({ name: ['2027 benim yılım', '2027 is my year'], bg: 'adacayi', layout: FREE, goals: ids.slice(0, 6), tapes: ['mercan', 'hardal', 'gok'], stickers: ['kiraz', 'yildiz'] });
+  return buildBoard({ name: ['2027 benim yılım', '2027 is my year'], bg: 'adacayi', layout: FREE, goals: ids.slice(0, 6), tapes: ['mercan', 'hardal', 'gok'], stickers: ['kiraz', 'yildiz'], frames: ['polaroid'] });
 }
 export const goalsOf = (a: Area) => GOALS.filter((x) => x.area === a);
