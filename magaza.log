@@ -1,0 +1,52 @@
+##### metadata
+Sürüm: 1.0 PREPARE_FOR_SUBMISSION
+Yaş alanları: {"advertising":true,"alcoholTobaccoOrDrugUseOrReferences":"NONE","contests":"NONE","datingAndRelationships":false,"gambling":false,"gamblingSimulated":"NONE","gunsOrOtherWeapons":"NONE","healthOrWellnessTopics":false,"kidsAgeBand":null,"lootBox":false,"medicalOrTreatmentInformation":"NONE","messagingAndChat":false,"parentalControls":false,"profanityOrCrudeHumor":"NONE","ageAssurance":false,"sexualContentGraphicAndNudity":"NONE","sexualContentOrNudity":"NONE","sharedLocation":false,"socialMedia":false,"socialMediaAgeRestricted":false,"horrorOrFearThemes":"NONE","matureOrSuggestiveThemes":"NONE","unrestrictedWebAccess":false,"userGeneratedContent":false,"violenceCartoonOrFantasy":"NONE","violenceRealisticProlongedGraphicOrSadistic":"NONE","violenceRealistic":"NONE","ageRatingOverride":"NONE","ageRatingOverrideV2":"NONE","koreaAgeRatingOverride":"NONE","gracRatingClassificationNumber":null,"developerAgeRatingInfoUrl":null}
+
+===== ÖZET =====
+✅ tr · Ad, alt başlık, gizlilik adresi — Olsun: Vision Board 2027 · Hayal Panosu, Hedef, Manifest
+✅ en-US · Ad, alt başlık, gizlilik adresi — Olsun: Vision Board 2027 · Goals, Affirmations & Widget
+✅ Kategoriler — LIFESTYLE / PRODUCTIVITY
+❌ tr · Açıklama, tanıtım metni, anahtar kelimeler, adresler — PATCH /appStoreVersionLocalizations/3bb269d1-27d9-4d86-ac0b-8a4d6e592e61 -> 409: {
+  "errors" : [ {
+    "id" : "24e9f966-f885-4162-abaf-00fd7d3a0df0",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.ATTRIBUTE.INVALID.TOO_LONG",
+    "title" : "An attribute value is too long.",
+    "detail" : "Keywords for Turkish cannot be longer than 100 characters.",
+    "source" : {
+      "pointer" : "/data/attributes/keywords"
+    }
+  } ]
+}
+✅ en-US · Açıklama, tanıtım metni, anahtar kelimeler, adresler — açıklama 1635 karakter, anahtar kelime 97/100
+✅ Telif hakkı — 2026 Gizem Kiraz Kaya
+✅ Yaş derecelendirmesi — şiddet/yetişkin içerik yok · kullanıcı içeriği: yok · reklam: evet · sağlık/iyi oluş: evet
+✅ Fiyat: Ücretsiz — 0 ₺
+✅ Satış ülkeleri — varsayılan (tüm ülkeler) — değiştirilmedi
+❌ İnceleme ekibi bilgileri — Telefon numarası eksik — store/appstore-tr.json içine review.contactPhone eklenmeli (ör. +90 5xx xxx xx xx)
+##### extras
+
+===== ÖZET =====
+✅ Mağaza görselleri (tr, iPhone 6.7"/6.9") — 5 görsel yüklendi
+✅ Mağaza görselleri (en-US, iPhone 6.7"/6.9") — 5 görsel yüklendi
+✅ Abonelik grubu (Olsun Pro) — zaten var
+✅ Abonelik olsun_yillik — zaten var
+✅ olsun_yillik: Türkçe/İngilizce ad
+✅ olsun_yillik: satış ülkeleri — 175 ülke
+✅ olsun_yillik: fiyatlar — zaten var
+✅ olsun_yillik: inceleme görseli — zaten var
+✅ Abonelik olsun_aylik — zaten var
+✅ olsun_aylik: Türkçe/İngilizce ad
+✅ olsun_aylik: satış ülkeleri — 175 ülke
+✅ olsun_aylik: fiyatlar — zaten var
+✅ olsun_aylik: inceleme görseli — zaten var
+olsun_aylik ONE_MONTH MISSING_METADATA
+olsun_yillik ONE_YEAR MISSING_METADATA
+##### fixes
+Yaş alanları: {"advertising":true,"alcoholTobaccoOrDrugUseOrReferences":"NONE","contests":"NONE","datingAndRelationships":false,"gambling":false,"gamblingSimulated":"NONE","gunsOrOtherWeapons":"NONE","healthOrWellnessTopics":false,"kidsAgeBand":null,"lootBox":false,"medicalOrTreatmentInformation":"NONE","messagingAndChat":false,"parentalControls":false,"profanityOrCrudeHumor":"NONE","ageAssurance":false,"sexualContentGraphicAndNudity":"NONE","sexualContentOrNudity":"NONE","sharedLocation":false,"socialMedia":false,"socialMediaAgeRestricted":false,"horrorOrFearThemes":"NONE","matureOrSuggestiveThemes":"NONE","unrestrictedWebAccess":false,"userGeneratedContent":false,"violenceCartoonOrFantasy":"NONE","violenceRealisticProlongedGraphicOrSadistic":"NONE","violenceRealistic":"NONE","ageRatingOverride":"NONE","ageRatingOverrideV2":"NONE","koreaAgeRatingOverride":"NONE","gracRatingClassificationNumber":null,"developerAgeRatingInfoUrl":null}
+
+===== ÖZET =====
+✅ İçerik hakları: Pixabay fotoğrafları (lisanslı)
+✅ Yaş derecesi: boş kalan sorular — dolduruldu: 
+✅ Satış ülkeleri: Çin anakarası hariç hepsi — Çin zaten kapalı
+✅ Premium ürününün durumu
