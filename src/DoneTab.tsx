@@ -9,7 +9,7 @@ import { T } from './ui';
 export function DoneTab() {
   const win = useWindowDimensions();
   const list = useStore((s) => s.achievements);
-  const w = Math.min((win.width - 56) / 2, 230);
+  const w = Math.floor(Math.min((win.width - 56) / 2, 230));
   return (
     <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
       <T kind="hand" style={{ fontSize: 40, lineHeight: 44 }}>{L('Başarılarım', 'My achievements')}</T>

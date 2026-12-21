@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -80,6 +81,7 @@ export function Focus({ board, onClose, onVideo }: { board: Board; onClose: () =
 
   return (
     <Modal visible presentationStyle="overFullScreen" animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <StatusBar style="dark" />
       <SafeAreaProvider>
         <View style={{ flex: 1, backgroundColor: bgOf(board.bg).color, alignItems: 'center', justifyContent: 'center' }}>
           {!end && slides[i] && (

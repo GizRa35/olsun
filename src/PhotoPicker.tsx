@@ -16,7 +16,7 @@ const IDEAS: [string, string][] = [['deniz', 'sea'], ['ev', 'home'], ['ofis', 'o
 
 export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (p: Picked) => void }) {
   const { width } = useWindowDimensions();
-  const col = (Math.min(width, 600) - 36 - 20) / 3;
+  const col = Math.floor((Math.min(width, 600) - 36 - 20) / 3);
   const [q, setQ] = useState('');
   const [res, setRes] = useState<Stock[] | null>(null);
   const [busy, setBusy] = useState(false);

@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -272,6 +273,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
 
   return (
     <Modal visible presentationStyle="overFullScreen" animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <StatusBar style="dark" />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <SafeAreaView style={{ flex: 1, backgroundColor: C.feltLight }}>

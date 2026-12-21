@@ -41,7 +41,7 @@ export function Onboarding() {
   const [step, setStep] = useState(0);
   const [sel, setSel] = useState<string[]>([]);
   const [board, setBoard] = useState<Board | null>(null);
-  const col = (Math.min(win.width, 520) - 40 - 24) / 3;
+  const col = Math.floor((Math.min(win.width, 520) - 40 - 24) / 3);
   const finish = async (remind: boolean) => {
     if (remind) {
       const ok = await askPermission().catch(() => false);

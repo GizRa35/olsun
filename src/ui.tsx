@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
@@ -72,6 +73,7 @@ export function Chip({ label, on, onPress, locked }: { label: string; on?: boole
 export function Page({ visible, onClose, title, children, bg = C.feltLight, right, scroll = true, footer }: { visible: boolean; onClose: () => void; title?: string; children: ReactNode; bg?: string; right?: ReactNode; scroll?: boolean; footer?: ReactNode }) {
   return (
     <Modal visible={visible} presentationStyle="overFullScreen" animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <StatusBar style="dark" />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>

@@ -78,7 +78,7 @@ export function BoardTab({ premium, onNeedPro, onEdit, onFocus, onShare, onOpen 
       <Page visible={menu} onClose={() => setMenu(false)} title={L('Panolarım', 'My boards')} right={<RoundBtn icon="plus" size={40} label={L('Yeni pano', 'New board')} onPress={() => { setMenu(false); setTimeout(add, 400); }} />}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'center' }}>
           {boards.map((b) => {
-            const w = Math.min((win.width - 52) / 2, 230);
+            const w = Math.floor(Math.min((win.width - 52) / 2, 230));
             return (
               <View key={b.id} style={{ width: w, gap: 6 }}>
                 <Pressable onPress={() => { tap(); setState({ activeBoard: b.id }); setMenu(false); }} accessibilityRole="button" accessibilityLabel={b.name} style={[{ borderWidth: 3, borderColor: b.id === board?.id ? C.ink : '#fff' }, shadow(1)]}>
@@ -105,7 +105,7 @@ export function BoardTab({ premium, onNeedPro, onEdit, onFocus, onShare, onOpen 
 function TemplatePicker({ visible, onClose, onPick, premium, onNeedPro }: { visible: boolean; onClose: () => void; onPick: (b: Board) => void; premium: boolean; onNeedPro: () => void }) {
   const win = useWindowDimensions();
   const [kind, setKind] = useState<'all' | 'free' | 'grid'>('all');
-  const w = Math.min((win.width - 52) / 2, 230);
+  const w = Math.floor(Math.min((win.width - 52) / 2, 230));
   const [previews] = useState(() => TEMPLATES.map((t) => ({ t, b: buildBoard(t) })));
   return (
     <Page visible={visible} onClose={onClose} title={L('Şablon seç', 'Pick a template')}>
