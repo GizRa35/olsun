@@ -15,7 +15,7 @@ const say = (...a: unknown[]) => {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function runTour(t: Tour) {
   say('OLSUN tur basladi');
-  if (!getState().boards.length) saveBoard(boardFromGoals(['deniz', 'ev', 'kosu', 'dukkan']));
+  if (!getState().boards.length) saveBoard(boardFromGoals(['deniz', 'ev', 'kosu', 'dukkan', 'patili', 'mezun']));
   setState({ onboarded: true });
   await wait(1500);
   const g = openGoals(getState().boards);

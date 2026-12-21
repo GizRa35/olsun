@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
 import { REWARD_HOURS, SKU_MONTH, SKU_YEAR, SUB_SKUS } from './config';
+import { L } from './i18n';
 import { getState, setState, useStore } from './store';
 
 /**
@@ -98,6 +99,14 @@ function trialOf(p: any): { days: number; token?: string } {
 
 let subProducts: any[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
 export async function getPlans(): Promise<Plan[]> {
+  // Yalnızca mağaza inceleme görseli için web denemesinde
+  if (Platform.OS === 'web' && process.env.EXPO_PUBLIC_DENEME === '1') {
+    const tr = L('1', '') === '1';
+    return [
+      { sku: SKU_YEAR, kind: 'yearly', price: tr ? '₺399,99' : '$19.99', amount: tr ? 399.99 : 19.99, trialDays: 0 },
+      { sku: SKU_MONTH, kind: 'monthly', price: tr ? '₺79,99' : '$3.99', amount: tr ? 79.99 : 3.99, trialDays: 0 },
+    ];
+  }
   if (!(await connect())) return [];
   try {
     const subs = (await IAP.fetchProducts({ skus: SUB_SKUS, type: 'subs' })) || [];
