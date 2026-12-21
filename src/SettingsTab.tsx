@@ -10,7 +10,8 @@ import { askPermission, reschedule } from './notify';
 import { usePurchased } from './premium';
 import { setState, useStore } from './store';
 import { C } from './theme';
-import { Btn, Page, RoundBtn, T, tap } from './ui';
+import { RoundBtn, T, tap } from './ui';
+import { WidgetHelp } from './WidgetHelp';
 
 function Row({ icon, title, sub, onPress, right }: { icon: string; title: string; sub?: string; onPress?: () => void; right?: React.ReactNode }) {
   return (
@@ -83,18 +84,7 @@ export function SettingsTab({ premium, onNeedPro }: { premium: boolean; onNeedPr
       <Row icon="lock" title={L('Gizlilik', 'Privacy')} sub={L('Panoların yalnızca telefonunda durur', 'Your boards stay on your phone')} onPress={() => Linking.openURL(PRIVACY_URL)} />
       <T kind="small" style={{ textAlign: 'center', marginTop: 20 }}>Olsun {Constants.expoConfig?.version}</T>
 
-      <Page visible={help} onClose={() => setHelp(false)} title={L('Ana ekrana ekle', 'Add to Home Screen')}>
-        <View style={{ gap: 14, maxWidth: 460, width: '100%', alignSelf: 'center' }}>
-          {(Platform.OS === 'android'
-            ? [L('Ana ekranda boş bir yere basılı tut.', 'Press and hold an empty spot on your Home Screen.'), L('“Widget’lar”a dokun ve Olsun’u bul.', 'Tap Widgets and find Olsun.'), L('“Günün hayali” ya da “Panom”u ana ekrana sürükle.', 'Drag “Dream of the day” or “My board” to your Home Screen.')]
-            : [L('Ana ekranda boş bir yere basılı tut.', 'Press and hold an empty spot on your Home Screen.'), L('Sol üstteki “Düzenle”ye, sonra “Araç Takımı Ekle”ye dokun.', 'Tap Edit at the top left, then Add Widget.'), L('Olsun’u ara, “Günün hayali” ya da “Panom”u seç.', 'Search for Olsun and choose “Dream of the day” or “My board”.')]
-          ).map((x, i) => (
-            <View key={x} style={{ flexDirection: 'row', gap: 14, backgroundColor: '#fff', padding: 16, borderRadius: 14, alignItems: 'center' }}><T kind="hand" style={{ fontSize: 34, lineHeight: 36, color: C.coralInk }}>{i + 1}</T><T style={{ flex: 1 }}>{x}</T></View>
-          ))}
-          <T kind="small">{L('Bugün sekmesinde seçtiğin hayal widget’ta görünür.', 'The dream you pick on the Today tab appears in the widget.')}</T>
-          <Btn label={L('Anladım', 'Got it')} onPress={() => setHelp(false)} />
-        </View>
-      </Page>
+      <WidgetHelp visible={help} onClose={() => setHelp(false)} />
     </ScrollView>
   );
 }

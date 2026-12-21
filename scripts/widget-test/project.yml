@@ -1,0 +1,8 @@
+name: WidgetTest
+options: { bundleIdPrefix: com.gizra35.deneme, deploymentTarget: { iOS: "17.0" } }
+settings: { base: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGN_IDENTITY: "-", SWIFT_VERSION: "5.0" } }
+targets:
+  Bos: { type: application, platform: iOS, sources: [App] }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Bos }] }
+schemes:
+  UI: { build: { targets: { Bos: all, UI: [test] } }, test: { targets: [UI] } }

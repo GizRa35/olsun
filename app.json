@@ -36,9 +36,10 @@
       "versionCode": 1,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#BFD0B4",
+        "backgroundColor": "#F4836F",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundImage": "./assets/android-icon-background.png"
       },
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",

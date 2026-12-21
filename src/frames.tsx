@@ -14,7 +14,7 @@ export function Mark({ size, color = C.ink }: { size: number; color?: string }) 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: size * 0.3 }}>
       <Text allowFontScaling={false} style={{ fontFamily: F.hand, fontSize: size * 1.5, lineHeight: size * 1.8, paddingRight: size * 0.2, color }}>olsun</Text>
-      <Text allowFontScaling={false} style={{ fontFamily: F.bold, fontSize: size * 0.72, color }}>{L('hayal panosu', 'vision board')}</Text>
+      <Text allowFontScaling={false} style={{ fontFamily: F.bold, fontSize: size * 0.72, color }}>vision board</Text>
     </View>
   );
 }

@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { captureNode } from './capture';
 import { BoardWidgetFrame, WidgetFrame } from './frames';
+import { say } from './deneme';
 import { L } from './i18n';
 import { getState, openGoals, todaysGoal, uid, type GoalRef } from './store';
 import { HedefWidget, PanoWidget, type WProps } from './widgets/OlsunWidgets';
@@ -12,9 +13,11 @@ import { HedefWidget, PanoWidget, type WProps } from './widgets/OlsunWidgets';
 let busy = false;
 let again = false;
 let lastKey = '';
+const log = (...a: string[]) => { if (process.env.EXPO_PUBLIC_DENEME === '1') say(...a); };
 
 export async function syncWidgets() {
-  if (Platform.OS === 'web' || !widgetsDirectory) return;
+  if (Platform.OS === 'web') return;
+  if (!widgetsDirectory) return log('OLSUN widget HATA', 'ortak klasör yok');
   if (busy) {
     again = true;
     return;
@@ -41,8 +44,8 @@ export async function syncWidgets() {
     const propsOf = async (g: GoalRef): Promise<WProps> => {
       const next = g.goal.steps.find((x) => !x.done)?.text ?? '';
       return {
-        small: await keep(<WidgetFrame item={g.item} next={next} />, 340, 340, 480),
-        wide: Platform.OS === 'ios' ? await keep(<WidgetFrame item={g.item} next={next} wide />, 728, 340, 1000) : undefined,
+        small: await keep(<WidgetFrame item={g.item} next={next} />, 340, 340, 420),
+        wide: Platform.OS === 'ios' ? await keep(<WidgetFrame item={g.item} next={next} wide />, 728, 340, 760) : undefined,
         label: g.goal.title,
         url: `olsun://hedef/${g.board.id}/${g.item.id}`,
         empty: '',
@@ -52,11 +55,12 @@ export async function syncWidgets() {
     if (!today) HedefWidget.updateSnapshot({ empty });
     else if (Platform.OS === 'ios') {
       const start = list.findIndex((g) => g.item.id === today.item.id);
-      const n = Math.min(7, list.length);
+      const n = Math.min(4, list.length);
       const made: WProps[] = [];
       for (let i = 0; i < n; i++) made.push(await propsOf(list[(start + i) % list.length]));
       HedefWidget.updateTimeline(
-        Array.from({ length: 14 }, (_, d) => {
+        // iPhone widget'lara 30 MB bellek verir ve bütün günlerin görselini birden açar: gün ve görsel boyu küçük tutulur
+        Array.from({ length: Math.max(n, 5) }, (_, d) => {
           const date = new Date();
           if (d) {
             date.setDate(date.getDate() + d);
@@ -67,13 +71,13 @@ export async function syncWidgets() {
       );
     } else HedefWidget.updateSnapshot(await propsOf(today));
 
-    if (board) PanoWidget.updateSnapshot({ small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 900), label: board.name, url: 'olsun://', empty });
+    if (board) PanoWidget.updateSnapshot({ small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 760), label: board.name, url: 'olsun://', empty });
     else PanoWidget.updateSnapshot({ empty });
     old.forEach((f) => { try { f.delete(); } catch {} });
     lastKey = key;
-    if (process.env.EXPO_PUBLIC_DENEME === '1') console.log('OLSUN widget tamam', dir.uri);
+    if (process.env.EXPO_PUBLIC_DENEME === '1') log('OLSUN widget tamam', dir.uri);
   } catch (e) {
-    if (process.env.EXPO_PUBLIC_DENEME === '1') console.log('OLSUN widget HATA', String(e));
+    if (process.env.EXPO_PUBLIC_DENEME === '1') log('OLSUN widget HATA', String(e));
   }
   busy = false;
   if (again) {

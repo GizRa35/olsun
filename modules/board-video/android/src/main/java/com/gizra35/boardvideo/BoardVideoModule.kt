@@ -1,5 +1,6 @@
 package com.gizra35.boardvideo
 
+import android.appwidget.AppWidgetManager
 import android.net.Uri
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
@@ -25,6 +26,15 @@ class BoardVideoModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("BoardVideo")
     Events("onProgress")
+
+    Function("pinWidget") { name: String ->
+      val ctx = appContext.reactContext ?: return@Function false
+      val m = AppWidgetManager.getInstance(ctx)
+      if (!m.isRequestPinAppWidgetSupported) return@Function false
+      val p = m.getInstalledProvidersForPackage(ctx.packageName, null).firstOrNull { it.provider.className.contains(name) }
+        ?: return@Function false
+      m.requestPinAppWidget(p.provider, null, null)
+    }
 
     AsyncFunction("encode") Coroutine { o: EncodeOptions ->
       withContext(Dispatchers.Default) {

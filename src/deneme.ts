@@ -7,7 +7,7 @@ import { achieve, getState, openGoals, patchGoal, saveBoard, setState } from './
 export type Tour = { tab: (t: 'board' | 'today' | 'done' | 'settings') => void; goal: (g: { boardId: string; itemId: string } | null) => void; edit: (on: boolean) => void; focus: (on: boolean) => void; share: (on: boolean) => void; video: () => Promise<string> };
 let lines = '';
 /** iPhone'da konsol günlüğü okunamadığı için dosyaya da yazılır */
-const say = (...a: unknown[]) => {
+export const say = (...a: unknown[]) => {
   console.log(...a);
   lines += a.map(String).join(' ') + '\n';
   try { new File(Paths.document, 'deneme.txt').write(lines); } catch {}
