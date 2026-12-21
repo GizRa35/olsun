@@ -8,7 +8,7 @@ on:
     branches: ['testflight']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ios:
@@ -41,13 +41,21 @@ jobs:
       - run: cd ios && pod install
       - name: Arşivle
         run: |
-          cd ios && set -o pipefail
-          xcodebuild -workspace Olsun.xcworkspace -scheme Olsun -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Olsun.xcarchive" archive \
-            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            -allowProvisioningUpdates -authenticationKeyPath "$(cd ../.. && pwd)/asc_api_key.p8" \
-            -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID" > build.log 2>&1 \
-            || { grep -E "error:|requires a|No profiles|not found" build.log | sort -u | head -40; tail -30 build.log; exit 1; }
+          cd ios
+          paketle() {
+            rm -rf "$RUNNER_TEMP/Olsun.xcarchive"
+            xcodebuild -workspace Olsun.xcworkspace -scheme Olsun -configuration Release -destination 'generic/platform=iOS' \
+              -archivePath "$RUNNER_TEMP/Olsun.xcarchive" archive \
+              DEVELOPMENT_TEAM=$TEAM CURRENT_PROJECT_VERSION=${{ github.run_number }} "$@" > build.log 2>&1 && return 0
+            { grep -E "error:|requires a|No profiles|no devices" build.log | sort -u | head -40; tail -30 build.log; } | tee -a ../testflight.log
+            return 1
+          }
+          K="$(cd ../.. && pwd)/asc_api_key.p8"
+          # 1) Xcode kendi imzalar. 2) Olmazsa geçici imzayla paketlenir; asıl imza yükleme adımında atılır.
+          paketle CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID" \
+            || { echo "--- geçici imza ile tekrar" | tee -a ../testflight.log; paketle CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER=; }
+          for x in "$RUNNER_TEMP"/Olsun.xcarchive/Products/Applications/*.app "$RUNNER_TEMP"/Olsun.xcarchive/Products/Applications/*.app/PlugIns/*.appex; do
+            echo "== $(basename "$x")"; codesign -d --entitlements - --xml "$x" 2>/dev/null | plutil -convert xml1 -o - - | grep -A3 -E "application-groups|aps-env" ; done | tee -a ../testflight.log || true
       - name: TestFlight'a yükle
         run: |
           cat > "$RUNNER_TEMP/export.plist" <<P
@@ -63,7 +71,10 @@ jobs:
           P
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Olsun.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" \
             -allowProvisioningUpdates -authenticationKeyPath "$(cd .. && pwd)/asc_api_key.p8" \
-            -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID"
-      - name: Anahtarı sil
+            -authenticationKeyID "$EXPO_ASC_KEY_ID" -authenticationKeyIssuerID "$EXPO_ASC_ISSUER_ID" 2>&1 | tail -60 | tee -a testflight.log
+          exit ${PIPESTATUS[0]}
+      - name: Anahtarı sil ve sonucu sakla
         if: always()
-        run: rm -f "$EXPO_ASC_API_KEY_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"; rm -f ios/build.log; bash scripts/sonuc-gonder.sh testflight "${{ job.status }}"
