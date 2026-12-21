@@ -75,7 +75,7 @@ export function SettingsTab({ premium, onNeedPro }: { premium: boolean; onNeedPr
           <Stepper label={L('En geç', 'Latest')} value={hh(notif.to)} onChange={(d) => setN({ to: clamp(notif.to + d, notif.from + 1, 23) })} />
         </View>
       )}
-      <Row icon="photo" title={L('Fotoğraflar adım attıkça renklensin', 'Photos gain colour with steps')} right={<Switch value={effect} onValueChange={(v) => setState({ developEffect: v })} trackColor={track} thumbColor="#fff" accessibilityLabel={L('Renklenme', 'Colour effect')} />} />
+      <Row icon="photo" title={L('Fotoğraflar adım attıkça renklensin', 'Photos gain color with steps')} right={<Switch value={effect} onValueChange={(v) => setState({ developEffect: v })} trackColor={track} thumbColor="#fff" accessibilityLabel={L('Renklenme', 'Color effect')} />} />
       <Row icon="widget" title={L('Ana ekrana ekle', 'Add to Home Screen')} sub={L('Hayalin her gün gözünün önünde', 'See your dream every day')} onPress={() => setHelp(true)} />
       <Row icon="cloud" title={L('Panolarımı yedekle', 'Back up my boards')} sub={L('Tek dosya: iCloud, Drive ya da istediğin yer', 'One file: iCloud, Drive or anywhere')} onPress={backup} right={!premium ? <Icon name="lock" size={18} color={C.ink2} /> : undefined} />
       <Row icon="undo" title={L('Yedekten geri yükle', 'Restore from a backup')} onPress={restore} />

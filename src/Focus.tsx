@@ -38,7 +38,7 @@ export function Focus({ board, onClose, onVideo }: { board: Board; onClose: () =
   const still = useReducedMotion();
   const player = useRef<AudioPlayer | null>(null);
   const bar = useSharedValue(0);
-  const w = Math.min(win.width, (win.height * 9) / 16);
+  const w = Math.min(win.width, ((win.height - 70) * 9) / 16);
 
   useEffect(() => {
     playbackMode();
@@ -83,7 +83,7 @@ export function Focus({ board, onClose, onVideo }: { board: Board; onClose: () =
       <SafeAreaProvider>
         <View style={{ flex: 1, backgroundColor: bgOf(board.bg).color, alignItems: 'center', justifyContent: 'center' }}>
           {!end && slides[i] && (
-            <Pressable onPress={() => setOn(!on)} accessibilityRole="button" accessibilityLabel={on ? L('Duraklat', 'Pause') : L('Devam et', 'Resume')} style={{ width: w, height: (w * 16) / 9 }}>
+            <Pressable onPress={() => setOn(!on)} accessibilityRole="button" accessibilityLabel={on ? L('Duraklat', 'Pause') : L('Devam et', 'Resume')} style={{ width: w, height: (w * 16) / 9, marginTop: win.height < 720 ? 60 : 0 }}>
               <Animated.View key={i} entering={FadeIn.duration(900)} exiting={FadeOut.duration(900)} style={{ position: 'absolute' }}>
                 <Drift still={still} odd={i % 2 === 1}><SlideFrame item={slides[i]} w={w} bg={board.bg} tape={TAPE_IDS[i % 5]} /></Drift>
               </Animated.View>

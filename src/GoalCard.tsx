@@ -140,7 +140,7 @@ export function GoalCard({ boardId, itemId, onClose, onShare }: { boardId: strin
                           <T kind="bold">{L('Küçük adımlar', 'Small steps')}</T>
                           {goal.steps.length > 0 && <T kind="small">{L(`${done} / ${goal.steps.length} tamam`, `${done} of ${goal.steps.length} done`)}</T>}
                         </View>
-                        {!goal.steps.length && <T kind="small">{L('Adım ekle. Sen ilerledikçe fotoğrafın renklenir.', 'Add steps. Your photo gains colour as you go.')}</T>}
+                        {!goal.steps.length && <T kind="small">{L('Adım ekle. Sen ilerledikçe fotoğrafın renklenir.', 'Add steps. Your photo gains color as you go.')}</T>}
                         {goal.steps.map((s) => (
                           <View key={s.id} style={st.step}>
                             <Pressable onPress={() => toggle(s.id)} style={st.stepMain} accessibilityRole="checkbox" accessibilityState={{ checked: s.done }} accessibilityLabel={s.text}>

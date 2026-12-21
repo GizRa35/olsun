@@ -55,7 +55,7 @@ export function Onboarding() {
         <View style={{ flex: 1, padding: 24, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Hero size={Math.min(win.width * 0.66, win.height * 0.34)} /></View>
           <T kind="hand" style={{ fontSize: 58, lineHeight: 58 }}>Olsun</T>
-          <T style={{ fontSize: 18, lineHeight: 26, marginBottom: 22 }}>{L('Hayallerini panona as. Attığın her adımda fotoğrafların renklenir.', 'Pin your dreams to a board. With every step you take, the photos gain colour.')}</T>
+          <T style={{ fontSize: 18, lineHeight: 26, marginBottom: 22 }}>{L('Hayallerini panona as. Attığın her adımda fotoğrafların renklenir.', 'Pin your dreams to a board. With every step you take, the photos gain color.')}</T>
           <Btn label={L('Panomu yap', 'Make my board')} onPress={() => setStep(1)} />
         </View>
       )}

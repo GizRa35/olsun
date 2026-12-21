@@ -378,7 +378,7 @@ export function Editor({ board: initial, premium, onNeedPro, onClose }: { board:
                       </ScrollView>
                       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.row}>
                         {TEXT_COLORS.map((c) => (
-                          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`${L('Renk', 'Colour')} ${c}`} onPress={() => { tap(); patch(item.id, (i) => ({ ...i, color: c }) as Item); }}
+                          <Pressable key={c} accessibilityRole="button" accessibilityLabel={`${L('Renk', 'Color')} ${c}`} onPress={() => { tap(); patch(item.id, (i) => ({ ...i, color: c }) as Item); }}
                             style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, borderWidth: 3, borderColor: item.color === c ? C.coral : '#DDE5D7' }} />
                         ))}
                       </ScrollView>
