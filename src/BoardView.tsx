@@ -11,15 +11,11 @@ import { progressOf, useStore } from './store';
 import { bgOf, C, F, fontOf, shadow } from './theme';
 import { BOARD_H, textHeight, type Board, type Item, type PhotoItem } from './types';
 
-/** Fotoğraf ya da uygulama çizimi; kutuyu tamamen doldurur */
+/** Kullanıcının fotoğrafı ya da hazır fotoğraf; kutuyu tamamen doldurur */
 export const Picture = memo(function Picture({ src, style, radius = 0 }: { src: string; style?: StyleProp<ViewStyle>; radius?: number }) {
   return (
     <View style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: '#E7ECE2' }, style]}>
-      {isScene(src) ? (
-        <SvgXml xml={SCENES[sceneId(src)] ?? SCENES.deniz} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
-      ) : (
-        <Image source={{ uri: mediaUri(src) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-      )}
+      <Image source={isScene(src) ? (SCENES[sceneId(src)] ?? SCENES.deniz) : { uri: mediaUri(src) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" fadeDuration={0} />
     </View>
   );
 });

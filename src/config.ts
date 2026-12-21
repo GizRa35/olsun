@@ -15,7 +15,9 @@ export const FREE_BOARDS = 1;
 export const REWARD_HOURS = 24;
 
 /** Stok fotoğraf arama aracısı (Pixabay anahtarı sunucuda gizli kalır). Boşsa arama gizlenir. */
-export const STOCK_URL = '';
+export const STOCK_URL = 'https://hpmyvxntziwwdbnlthgk.supabase.co/functions/v1/stok-foto';
+/** Herkese açık (anon) anahtar: yalnızca bu fonksiyonu çağırmaya yarar */
+export const STOCK_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwbXl2eG50eml3d2Ribmx0aGdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjYxOTMsImV4cCI6MjExMTcwMjE5M30.b6WmPUsWc6zCAYHehRnGrkUMSAhkaHr001kJ4VB_qBU';
 
 export const SUPPORT_EMAIL = 'gizem_kiraz35@hotmail.com';
 export const PRIVACY_URL = 'https://gizra35.github.io/foodlens-legal/olsun-gizlilik.html';

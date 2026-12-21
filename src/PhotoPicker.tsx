@@ -70,7 +70,7 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {IDEAS.map((i) => <Chip key={i[1]} label={pick(i)} on={q === pick(i)} onPress={() => { setQ(pick(i)); search(pick(i)); }} />)}
             </ScrollView>
-            {err && <T kind="small">{L('Arama şu an çalışmıyor. İnternetini kontrol et ya da aşağıdaki çizimlerden seç.', 'Search isn’t working right now. Check your connection or pick an illustration below.')}</T>}
+            {err && <T kind="small">{L('Arama şu an çalışmıyor. İnternetini kontrol et ya da aşağıdaki hazır fotoğraflardan seç.', 'Search isn’t working right now. Check your connection or pick a ready photo below.')}</T>}
             {res && !res.length && !busy && <T kind="small">{L('Sonuç çıkmadı. Daha kısa bir kelime dene.', 'No results. Try a shorter word.')}</T>}
             {res && res.length > 0 && (
               <>
@@ -90,7 +90,7 @@ export function PhotoPicker({ visible, onClose, onPick }: { visible: boolean; on
           </View>
         )}
         {busy && <ActivityIndicator color={C.ink} />}
-        <T kind="h">{L('Olsun çizimleri', 'Olsun illustrations')}</T>
+        <T kind="h">{L('Hazır fotoğraflar', 'Ready photos')}</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {GOALS.map((g) => (
             <Pressable key={g.id} accessibilityRole="imagebutton" accessibilityLabel={pick(g.short)} onPress={() => { tap(); onPick({ src: `scene:${g.scene}`, caption: pick(g.short) }); }}>
