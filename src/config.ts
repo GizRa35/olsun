@@ -5,11 +5,12 @@ export const SKU_MONTH = 'olsun_aylik';
 export const SKU_YEAR = 'olsun_yillik';
 export const SUB_SKUS = [SKU_MONTH, SKU_YEAR];
 
-// Google AdMob ödüllü reklam birimleri. Boşsa Google'ın deneme reklamı gösterilir.
-const REWARDED = { ios: '', android: '' };
+// Google AdMob ödüllü reklam birimleri. Mağaza sürümü dışında (TestFlight, deneme) Google'ın deneme reklamı gösterilir:
+// kendi reklamını izlemek AdMob hesabını riske atar.
+const REWARDED = { ios: 'ca-app-pub-3152735988964853/8805620226', android: 'ca-app-pub-3152735988964853/8614048536' };
 const TEST = { ios: 'ca-app-pub-3940256099942544/1712485313', android: 'ca-app-pub-3940256099942544/5224354917' };
 const os = Platform.OS === 'ios' ? 'ios' : 'android';
-export const REWARDED_ID = __DEV__ || !REWARDED[os] ? TEST[os] : REWARDED[os];
+export const REWARDED_ID = __DEV__ || process.env.EXPO_PUBLIC_REKLAM !== 'gercek' ? TEST[os] : REWARDED[os];
 
 export const FREE_BOARDS = 1;
 export const REWARD_HOURS = 24;
