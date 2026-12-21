@@ -34,8 +34,8 @@ async function step(name, fn) {
 
 
 
-await step('İçerik hakları: üçüncü taraf içerik yok', async () => {
-  await api('PATCH', `/apps/${APP_ID}`, { data: { type: 'apps', id: APP_ID, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
+await step('İçerik hakları: Pixabay fotoğrafları (lisanslı)', async () => {
+  await api('PATCH', `/apps/${APP_ID}`, { data: { type: 'apps', id: APP_ID, attributes: { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' } } });
 });
 
 await step('Yaş derecesi: boş kalan sorular', async () => {

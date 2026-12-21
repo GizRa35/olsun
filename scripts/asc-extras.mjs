@@ -1,5 +1,5 @@
 // App Store: mağaza görsellerini yükler ve Premium aboneliklerini oluşturur.
-// Görseller: store/screenshots/iphone-*.png  ·  Abonelikler: olsun_haftalik, olsun_yillik (grup: Olsun Premium) · Ömür boyu: olsun_omur_boyu
+// Görseller: store/screenshots/iphone-*.png  ·  Abonelikler: olsun_aylik, olsun_yillik (grup: Olsun Pro)
 // Fiyat: ABD temel fiyatından tüm ülkelere eşitlenir, Türkiye için ayrıca TL fiyatı verilir.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -66,9 +66,10 @@ await step(`Mağaza görselleri (${locale}, iPhone 6.7"/6.9")`, async () => {
     set = (await api('POST', '/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_67' },
       relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } } } })).data;
   }
+  const files = fs.existsSync('store/screenshots') ? fs.readdirSync('store/screenshots').filter((f) => f.startsWith(prefix)).sort() : [];
+  if (!files.length) return 'görsel henüz hazır değil';
   const old = await api('GET', `/appScreenshotSets/${set.id}/appScreenshots`);
   for (const s of old.data) await api('DELETE', `/appScreenshots/${s.id}`);
-  const files = fs.readdirSync('store/screenshots').filter((f) => f.startsWith(prefix)).sort();
   for (const f of files) await uploadAsset('/appScreenshots', 'appScreenshots', 'appScreenshotSet', 'appScreenshotSets', set.id, `store/screenshots/${f}`);
   return `${files.length} görsel yüklendi`;
 });
@@ -86,21 +87,22 @@ const getAll = async (p) => {
   return out;
 };
 
+// Yıllık ve aylık aynı düzeyde: aynı özellikler, yalnızca süre farklı
 const PLANS = [
-  { sku: 'olsun_yillik', period: 'ONE_YEAR', level: 1, trial: process.env.TRIAL_DURATION || 'THREE_DAYS', usd: Number(process.env.PRICE_YEAR_USD || '24.99'), tl: Number(process.env.PRICE_YEAR_TL || '399.99'),
-    tr: ['Olsun Premium Yıllık', 'Tüm sesler, ağlama algılama, reklamsız. Yıllık.'], en: ['Olsun Premium Yearly', 'All sounds, cry detection, no ads. Yearly.'] },
-  { sku: 'olsun_haftalik', period: 'ONE_WEEK', level: 2, usd: Number(process.env.PRICE_WEEK_USD || '2.99'), tl: Number(process.env.PRICE_WEEK_TL || '49.99'),
-    tr: ['Olsun Premium Haftalık', 'Tüm sesler, ağlama algılama, reklamsız. Haftalık.'], en: ['Olsun Premium Weekly', 'All sounds, cry detection, no ads. Weekly.'] },
+  { sku: 'olsun_yillik', period: 'ONE_YEAR', level: 1, usd: 19.99, tl: 399.99,
+    tr: ['Olsun Pro Yıllık', 'Sınırsız pano, video, yedekleme'], en: ['Olsun Pro Yearly', 'Unlimited boards, video, backup'] },
+  { sku: 'olsun_aylik', period: 'ONE_MONTH', level: 1, usd: 3.99, tl: 79.99,
+    tr: ['Olsun Pro Aylık', 'Sınırsız pano, video, yedekleme'], en: ['Olsun Pro Monthly', 'Unlimited boards, video, backup'] },
 ];
 
 let groupId = null;
-await step('Abonelik grubu (Olsun Premium)', async () => {
+await step('Abonelik grubu (Olsun Pro)', async () => {
   const groups = await api('GET', `/apps/${APP_ID}/subscriptionGroups?limit=50`);
-  const g = groups.data.find((x) => x.attributes.referenceName === 'Olsun Premium');
+  const g = groups.data.find((x) => x.attributes.referenceName === 'Olsun Pro');
   if (g) { groupId = g.id; return 'zaten var'; }
-  groupId = (await api('POST', '/subscriptionGroups', { data: { type: 'subscriptionGroups', attributes: { referenceName: 'Olsun Premium' },
+  groupId = (await api('POST', '/subscriptionGroups', { data: { type: 'subscriptionGroups', attributes: { referenceName: 'Olsun Pro' },
     relationships: { app: { data: { type: 'apps', id: APP_ID } } } } })).data.id;
-  for (const [locale, name] of [['tr', 'Olsun Premium'], ['en-US', 'Olsun Premium']]) {
+  for (const [locale, name] of [['tr', 'Olsun Pro'], ['en-US', 'Olsun Pro']]) {
     await api('POST', '/subscriptionGroupLocalizations', { data: { type: 'subscriptionGroupLocalizations', attributes: { locale, name },
       relationships: { subscriptionGroup: { data: { type: 'subscriptionGroups', id: groupId } } } } });
   }
@@ -117,7 +119,7 @@ for (const plan of groupId ? PLANS : []) {
     if (f) { subId = f.id; return 'zaten var'; }
     subId = (await api('POST', '/subscriptions', { data: { type: 'subscriptions',
       attributes: { name: plan.en[0], productId: plan.sku, subscriptionPeriod: plan.period, groupLevel: plan.level, familySharable: false,
-        reviewNote: 'Auto-renewable subscription. Unlocks all 12 sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, and removes ads. Open the app > tap any locked sound (lock icon) or Settings tab > Olsun Premium.' },
+        reviewNote: 'Auto-renewable subscription. Unlocks unlimited boards, the 1-minute video export, all templates, fonts and stickers, and backup. To find it: Settings tab > Olsun Pro.' },
       relationships: { group: { data: { type: 'subscriptionGroups', id: groupId } } } } })).data.id;
     return 'oluşturuldu';
   });
@@ -176,75 +178,14 @@ for (const plan of groupId ? PLANS : []) {
     return `${n} ülkede`;
   });
   await step(`${plan.sku}: inceleme görseli`, async () => {
+    if (!fs.existsSync('store/review-premium.png')) return 'görsel henüz hazır değil';
+    const cur = await api('GET', `/subscriptions/${subId}/appStoreReviewScreenshot`).catch(() => null);
+    if (cur?.data) return 'zaten var';
     await uploadAsset('/subscriptionAppStoreReviewScreenshots', 'subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', subId, 'store/review-premium.png');
-  });
-}
-
-let iapId = null;
-const SKU = 'olsun_omur_boyu';
-await step('Ömür boyu ürünü (olsun_omur_boyu)', async () => {
-  const list = await api('GET', `/v1/apps/${APP_ID}/inAppPurchasesV2?limit=50`);
-  const found = list.data.find((p) => p.attributes.productId === SKU);
-  if (found) { iapId = found.id; return 'zaten var'; }
-  const made = await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases',
-    attributes: { name: 'Olsun Premium Lifetime', productId: SKU, inAppPurchaseType: 'NON_CONSUMABLE', familySharable: false,
-      reviewNote: 'One-time (lifetime) purchase. Same benefits as the subscription: all sounds, cry-triggered auto restart, unlimited mixing and recordings, all-night timer, no ads. Open the app > tap any locked sound or Settings tab > Olsun Premium.' },
-    relationships: { app: { data: { type: 'apps', id: APP_ID } } } } });
-  iapId = made.data.id;
-  return 'oluşturuldu';
-});
-
-if (iapId) {
-  await step('Ömür boyu: Türkçe/İngilizce ad ve açıklama', async () => {
-    const ex = await api('GET', `/v2/inAppPurchases/${iapId}/inAppPurchaseLocalizations`);
-    if (!ex.data.some((l) => l.attributes.locale === 'en-US')) await api('POST', '/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
-      attributes: { locale: 'en-US', name: 'Olsun Premium Lifetime', description: 'All sounds, cry detection, no ads. One-time.' },
-      relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iapId } } } } });
-    if (ex.data.some((l) => l.attributes.locale === 'tr')) return 'zaten var';
-    await api('POST', '/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
-      attributes: { locale: 'tr', name: 'Olsun Premium Ömür Boyu', description: 'Tüm sesler, ağlama algılama, reklamsız. Tek sefer.' },
-      relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iapId } } } } });
-  });
-  await step('Ömür boyu: fiyat', async () => {
-    const pick = async (terr, want) => {
-      let next = `/v2/inAppPurchases/${iapId}/pricePoints?filter[territory]=${terr}&limit=200`;
-      const points = [];
-      while (next) {
-        const r = await api('GET', next.replace('https://api.appstoreconnect.apple.com', ''));
-        points.push(...r.data);
-        next = r.links && r.links.next;
-      }
-      return points.map((p) => ({ id: p.id, price: Number(p.attributes.customerPrice) })).filter((p) => p.price > 0)
-        .sort((a, b) => Math.abs(a.price - want) - Math.abs(b.price - want))[0];
-    };
-    const usa = await pick('USA', Number(process.env.PRICE_LIFE_USD || '39.99'));
-    const tur = await pick('TUR', Number(process.env.PRICE_LIFE_TL || '699.99'));
-    await api('POST', '/inAppPurchasePriceSchedules', {
-      data: { type: 'inAppPurchasePriceSchedules', relationships: {
-        inAppPurchase: { data: { type: 'inAppPurchases', id: iapId } },
-        baseTerritory: { data: { type: 'territories', id: 'USA' } },
-        manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }, { type: 'inAppPurchasePrices', id: '${p1}' }] } } },
-      included: [
-        { type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null },
-          relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: usa.id } } } },
-        { type: 'inAppPurchasePrices', id: '${p1}', attributes: { startDate: null },
-          relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: tur.id } } } },
-      ],
-    });
-    return `ABD ${usa.price} $, Türkiye ${tur.price} TL (diğer ülkeler otomatik)`;
-  });
-  await step('Ömür boyu: satış ülkeleri', async () => {
-    const t = await api('GET', '/territories?limit=200');
-    await api('POST', '/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities',
-      attributes: { availableInNewTerritories: true },
-      relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: iapId } },
-        availableTerritories: { data: t.data.map((x) => ({ type: 'territories', id: x.id })) } } } });
-    return `${t.data.length} ülke`;
-  });
-  await step('Ömür boyu: inceleme görseli', async () => {
-    await uploadAsset('/inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iapId, 'store/review-premium.png');
   });
 }
 
 console.log('\n===== ÖZET =====');
 for (const r of results) console.log(r);
+
+if (groupId) for (const x of (await api('GET', `/subscriptionGroups/${groupId}/subscriptions?limit=50`)).data) console.log(x.attributes.productId, x.attributes.subscriptionPeriod, x.attributes.state);
