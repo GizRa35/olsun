@@ -53,7 +53,7 @@ public class BoardVideoModule: Module {
       AVVideoWidthKey: w,
       AVVideoHeightKey: h,
       AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: 7_000_000,
+        AVVideoAverageBitRateKey: 5_000_000,
         AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
       ]
     ])
