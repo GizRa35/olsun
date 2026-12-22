@@ -3,12 +3,17 @@
 name: TestFlight durumu
 
 on:
+  push:
+    branches: ['tf-durum']
   workflow_dispatch:
     inputs:
       add_email:
         description: "Dahili test grubuna eklenecek e-posta (boş bırakılırsa sadece kontrol eder)"
         required: false
         default: ""
+
+permissions:
+  contents: write
 
 jobs:
   status:
@@ -30,4 +35,9 @@ jobs:
       - name: TestFlight durumunu göster
         env:
           ADD_EMAIL: ${{ github.event.inputs.add_email }}
-        run: node scripts/asc-status.mjs
+        run: node scripts/asc-status.mjs 2>&1 | tee durum.log
+      - name: Sonucu sakla
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"; bash scripts/sonuc-gonder.sh tfdurum "${{ job.status }}"

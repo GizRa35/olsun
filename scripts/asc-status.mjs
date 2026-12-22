@@ -30,10 +30,10 @@ async function api(method, path, data) {
 }
 
 console.log('=== Son yapılar ===');
-const builds = await api('GET', `/builds?filter[app]=${APP_ID}&sort=-uploadedDate&limit=5&include=buildBetaDetail`);
+const builds = await api('GET', `/builds?filter[app]=${APP_ID}&sort=-uploadedDate&limit=8&include=buildBetaDetail`);
 for (const b of builds.data) {
   const det = (builds.included || []).find((x) => x.type === 'buildBetaDetails' && x.id === b.relationships?.buildBetaDetail?.data?.id);
-  console.log(`Yapı ${b.attributes.version} | işlenme: ${b.attributes.processingState} | dahili test: ${det?.attributes?.internalBuildState || '-'} | şifreleme beyanı: ${b.attributes.usesNonExemptEncryption}`);
+  console.log(`Yapı ${b.attributes.version} | ${b.attributes.uploadedDate} | ${b.attributes.expired ? 'süresi dolmuş' : ''} | işlenme: ${b.attributes.processingState} | dahili test: ${det?.attributes?.internalBuildState || '-'} | şifreleme beyanı: ${b.attributes.usesNonExemptEncryption}`);
 }
 if (!builds.data.length) console.log('Henüz Apple tarafında görünen yapı yok (hâlâ işleniyor olabilir).');
 
