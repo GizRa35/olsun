@@ -1,0 +1,493 @@
+Using Expo modules
+[Expo] Enabling modular headers for pod ExpoModulesCore
+[Expo] Enabling modular headers for pod React-Core
+[Expo] Enabling modular headers for pod ExpoModulesWorklets
+[Expo] Enabling modular headers for pod React-RCTFabric
+[Expo] Enabling modular headers for pod ExpoModulesJSI
+[Expo] Enabling modular headers for pod React-RCTAppDelegate
+[Expo] Enabling modular headers for pod ReactAppDependencyProvider
+[Expo] Enabling modular headers for pod ReactCodegen
+[Expo] Enabling modular headers for pod RCTRequired
+[Expo] Enabling modular headers for pod RCTTypeSafety
+[Expo] Enabling modular headers for pod React-bridging
+[Expo] Enabling modular headers for pod ReactCommon
+[Expo] Enabling modular headers for pod React-NativeModulesApple
+[Expo] Enabling modular headers for pod Yoga
+[Expo] Enabling modular headers for pod React-Fabric
+[Expo] Enabling modular headers for pod React-graphics
+[Expo] Enabling modular headers for pod React-utils
+[Expo] Enabling modular headers for pod React-featureflags
+[Expo] Enabling modular headers for pod React-debug
+[Expo] Enabling modular headers for pod React-ImageManager
+[Expo] Enabling modular headers for pod React-rendererdebug
+[Expo] Enabling modular headers for pod React-jsi
+[Expo] Enabling modular headers for pod React-renderercss
+[Expo] Enabling modular headers for pod React-cxxstableapi
+[Expo] Enabling modular headers for pod hermes-engine
+[Expo] Enabling modular headers for pod glog
+[Expo] Enabling modular headers for pod boost
+[Expo] Enabling modular headers for pod DoubleConversion
+[Expo] Enabling modular headers for pod fast_float
+[Expo] Enabling modular headers for pod fmt
+[Expo] Enabling modular headers for pod RCT-Folly
+[Expo] Enabling modular headers for pod SocketRocket
+[Expo] Enabling modular headers for pod SDWebImageWebPCoder
+[Expo] Enabling modular headers for pod React-jsinspector
+[Expo] Enabling modular headers for pod ExpoUI
+[Expo-precompiled] RNReanimated: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-reanimated/output/4.7.1/0.88.2/260318099.0.5/debug/xcframeworks/RNReanimated.tar.gz
+[Expo-precompiled] react-native-safe-area-context: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-safe-area-context/output/5.11.1/0.88.2/260318099.0.5/debug/xcframeworks/RNCSafeAreaContext.tar.gz
+[Expo-precompiled] RNSVG: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-svg/output/15.16.0/0.88.2/260318099.0.5/debug/xcframeworks/RNSVG.tar.gz
+[Expo-precompiled] RNWorklets: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-worklets/output/0.13.3/0.88.2/260318099.0.5/debug/xcframeworks/RNWorklets.tar.gz
+[Expo-precompiled] RNCAsyncStorage: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/@react-native-async-storage/async-storage/output/2.2.0/0.88.2/260318099.0.5/debug/xcframeworks/RNCAsyncStorage.tar.gz
+Found 9 modules for target `Olsun`
+link_native_modules! {ios_packages: [{configurations: [], name: "@react-native-async-storage/async-storage", root: "/Users/runner/work/olsun/olsun/node_modules/@react-native-async-storage/async-storage", path: "../node_modules/@react-native-async-storage/async-storage", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/@react-native-async-storage/async-storage/RNCAsyncStorage.podspec", script_phases: []}, {configurations: [], name: "expo", root: "/Users/runner/work/olsun/olsun/node_modules/expo", path: "../node_modules/expo", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/expo/Expo.podspec", script_phases: []}, {configurations: [], name: "react-native-gesture-handler", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-gesture-handler", path: "../node_modules/react-native-gesture-handler", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-gesture-handler/RNGestureHandler.podspec", script_phases: []}, {configurations: [], name: "react-native-google-mobile-ads", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-google-mobile-ads", path: "../node_modules/react-native-google-mobile-ads", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-google-mobile-ads/RNGoogleMobileAds.podspec", script_phases: [{"name" => "[RNGoogleMobileAds] Configuration", "path" => "./ios_config.sh", "execution_position" => "after_compile", "input_files" => ["$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)"], "always_out_of_date" => "1"}]}, {configurations: [], name: "react-native-reanimated", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-reanimated", path: "../node_modules/react-native-reanimated", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-reanimated/RNReanimated.podspec", script_phases: []}, {configurations: [], name: "react-native-safe-area-context", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-safe-area-context", path: "../node_modules/react-native-safe-area-context", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-safe-area-context/react-native-safe-area-context.podspec", script_phases: []}, {configurations: [], name: "react-native-svg", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-svg", path: "../node_modules/react-native-svg", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-svg/RNSVG.podspec", script_phases: []}, {configurations: [], name: "react-native-view-shot", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-view-shot", path: "../node_modules/react-native-view-shot", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-view-shot/react-native-view-shot.podspec", script_phases: []}, {configurations: [], name: "react-native-worklets", root: "/Users/runner/work/olsun/olsun/node_modules/react-native-worklets", path: "../node_modules/react-native-worklets", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/react-native-worklets/RNWorklets.podspec", script_phases: []}], ios_project_root_path: "/Users/runner/work/olsun/olsun/ios", react_native_path: "../node_modules/react-native"}
+Adding a custom script phase for Pod RNGoogleMobileAds: [RNGoogleMobileAds] Configuration
+Auto-linking React Native modules for target `Olsun`: RNCAsyncStorage, RNGestureHandler, RNGoogleMobileAds, RNReanimated, RNSVG, RNWorklets, react-native-safe-area-context, and react-native-view-shot
+Framework build type is static library
+[ReactNativeDependencies] Setting up ReactNativeDependencies...
+[ReactNativeDependencies] Building from source: false
+[ReactNativeDependencies] Using tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+[ReactNativeDependencies] Cache miss: downloading reactnative-dependencies-0.88.2-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 21 37.6M   21 8367k    0     0  65.1M      0 --:--:-- --:--:-- --:--:-- 64.8M100 37.6M  100 37.6M    0     0  96.6M      0 --:--:-- --:--:-- --:--:-- 96.5M
+[ReactNativeDependencies] Verifying checksum for downloaded reactnative-dependencies-0.88.2-debug.tar.gz...
+[Cache] SHA1 verified for reactnative-dependencies-0.88.2-debug.tar.gz
+[ReactNativeDependencies] Saved reactnative-dependencies-0.88.2-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[ReactNativeDependencies] Cache miss: downloading reactnative-dependencies-0.88.2-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-release.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 30.5M  100 30.5M    0     0   112M      0 --:--:-- --:--:-- --:--:--  113M
+[ReactNativeDependencies] Verifying checksum for downloaded reactnative-dependencies-0.88.2-release.tar.gz...
+[Cache] SHA1 verified for reactnative-dependencies-0.88.2-release.tar.gz
+[ReactNativeDependencies] Saved reactnative-dependencies-0.88.2-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[ReactNativeDependencies] Source: {http: "https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz"}
+[ReactNativeCore] Setting up ReactNativeCore...
+[ReactNativeCore] Building from source: false
+Configuring the target with the New Architecture
+[ReactNativeCore] Using React Native Core and React Native Dependencies prebuilt versions.
+[36m[1m[Codegen][0m Analyzing /Users/runner/work/olsun/olsun/package.json[0m
+[36m[1m[Codegen][0m [33mSearching for codegen-enabled libraries in the app.[0m
+[36m[1m[Codegen][0m [33mThe "codegenConfig" field is not defined in package.json. Assuming there is nothing to generate at the app level.[0m
+[36m[1m[Codegen][0m [33mSearching for codegen-enabled libraries in react-native.config.js[0m
+[36m[1m[Codegen][0m Found @react-native-async-storage/async-storage[0m
+[36m[1m[Codegen][0m Found react-native-gesture-handler[0m
+[36m[1m[Codegen][0m Found react-native-google-mobile-ads[0m
+[36m[1m[Codegen][0m Found react-native-reanimated[0m
+[36m[1m[Codegen][0m Found react-native-safe-area-context[0m
+[36m[1m[Codegen][0m Found react-native-svg[0m
+[36m[1m[Codegen][0m Found react-native-view-shot[0m
+[36m[1m[Codegen][0m Found react-native-worklets[0m
+[36m[1m[Codegen][0m Processing rnasyncstorage[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnasyncstorage[0m
+[36m[1m[Codegen][0m Processing rngesturehandler_codegen[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rngesturehandler_codegen[0m
+[36m[1m[Codegen][0m Processing RNGoogleMobileAdsSpec[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios for RNGoogleMobileAdsSpec[0m
+[36m[1m[Codegen][0m Processing rnreanimated[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnreanimated[0m
+[36m[1m[Codegen][0m Processing safeareacontext[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for safeareacontext[0m
+[36m[1m[Codegen][0m Processing rnsvg[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnsvg[0m
+[36m[1m[Codegen][0m Processing rnviewshot[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios for rnviewshot[0m
+[36m[1m[Codegen][0m Processing rnworklets[0m
+[36m[1m[Codegen][0m [33mSearching for podspec in the project dependencies.[0m
+[36m[1m[Codegen][0m Supported Apple platforms: ios, macos, tvos, visionos for rnworklets[0m
+[36m[1m[Codegen][0m Generating Native Code for rnasyncstorage - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rngesturehandler_codegen - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnreanimated - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for safeareacontext - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnsvg - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnviewshot - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating Native Code for rnworklets - ios[0m
+[36m[1m[Codegen][0m Generated artifacts: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen[0m
+[36m[1m[Codegen][0m Generating RCTThirdPartyComponentsProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen/RCTThirdPartyComponentsProvider.h[0m
+[36m[1m[Codegen][0m Generating RCTThirdPartyComponentsProvider.mm[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen/RCTThirdPartyComponentsProvider.mm[0m
+[36m[1m[Codegen][0m Generating RCTModulesProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen/RCTModuleProviders.h[0m
+[36m[1m[Codegen][0m Generating RCTModuleProviders.mm[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen/RCTModuleProviders.mm[0m
+[36m[1m[Codegen][0m Generating RCTAppDependencyProvider[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactAppDependencyProvider/RCTAppDependencyProvider.h[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactAppDependencyProvider/RCTAppDependencyProvider.mm[0m
+[36m[1m[Codegen][0m Generated podspec: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactAppDependencyProvider/ReactAppDependencyProvider.podspec[0m
+[36m[1m[Codegen][0m Generated podspec: /Users/runner/work/olsun/olsun/ios/build/generated/ios/ReactCodegen/ReactCodegen.podspec[0m
+[36m[1m[Codegen][0m Generating Package.swift[0m
+[36m[1m[Codegen][0m Generated artifact: /Users/runner/work/olsun/olsun/ios/build/generated/ios/Package.swift[0m
+[36m[1m[Codegen][0m [33mDone.[0m
+Using Expo modules
+[Expo] Enabling modular headers for pod ExpoModulesCore
+[Expo] Enabling modular headers for pod ExpoModulesWorklets
+[Expo] Enabling modular headers for pod React-RCTFabric
+[Expo] Enabling modular headers for pod ExpoModulesJSI
+[Expo] Enabling modular headers for pod React-RCTAppDelegate
+[Expo] Enabling modular headers for pod ReactAppDependencyProvider
+[Expo] Enabling modular headers for pod React-Core
+[Expo] Enabling modular headers for pod ReactCodegen
+[Expo] Enabling modular headers for pod RCTRequired
+[Expo] Enabling modular headers for pod RCTTypeSafety
+[Expo] Enabling modular headers for pod React-bridging
+[Expo] Enabling modular headers for pod ReactCommon
+[Expo] Enabling modular headers for pod React-NativeModulesApple
+[Expo] Enabling modular headers for pod Yoga
+[Expo] Enabling modular headers for pod React-Fabric
+[Expo] Enabling modular headers for pod React-graphics
+[Expo] Enabling modular headers for pod React-utils
+[Expo] Enabling modular headers for pod React-featureflags
+[Expo] Enabling modular headers for pod React-debug
+[Expo] Enabling modular headers for pod React-ImageManager
+[Expo] Enabling modular headers for pod React-rendererdebug
+[Expo] Enabling modular headers for pod React-jsi
+[Expo] Enabling modular headers for pod React-renderercss
+[Expo] Enabling modular headers for pod React-cxxstableapi
+[Expo] Enabling modular headers for pod hermes-engine
+[Expo] Enabling modular headers for pod ReactNativeDependencies
+[Expo] Enabling modular headers for pod React-Core-prebuilt
+[Expo] Enabling modular headers for pod ExpoUI
+[Expo-precompiled] RNReanimated: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-reanimated/output/4.7.1/0.88.2/260318099.0.5/debug/xcframeworks/RNReanimated.tar.gz
+[Expo-precompiled] react-native-safe-area-context: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-safe-area-context/output/5.11.1/0.88.2/260318099.0.5/debug/xcframeworks/RNCSafeAreaContext.tar.gz
+[Expo-precompiled] RNSVG: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-svg/output/15.16.0/0.88.2/260318099.0.5/debug/xcframeworks/RNSVG.tar.gz
+[Expo-precompiled] RNWorklets: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/react-native-worklets/output/0.13.3/0.88.2/260318099.0.5/debug/xcframeworks/RNWorklets.tar.gz
+[Expo-precompiled] RNCAsyncStorage: building from source (prebuilt tarball not found)
+[Expo-precompiled]   Expected tarball: /Users/runner/work/olsun/olsun/packages/precompile/.build/@react-native-async-storage/async-storage/output/2.2.0/0.88.2/260318099.0.5/debug/xcframeworks/RNCAsyncStorage.tar.gz
+Found 9 modules for target `ExpoWidgetsTarget`
+link_native_modules! {ios_packages: [{configurations: [], name: "expo", root: "/Users/runner/work/olsun/olsun/node_modules/expo", path: "../node_modules/expo", podspec_path: "/Users/runner/work/olsun/olsun/node_modules/expo/Expo.podspec", script_phases: []}], ios_project_root_path: "/Users/runner/work/olsun/olsun/ios", react_native_path: "../node_modules/react-native"}
+Framework build type is static library
+Configuring the target with the New Architecture
+[ReactNativeCore] Using React Native Core and React Native Dependencies prebuilt versions.
+[36m[1m[Codegen][0m Skipping use_react_native_codegen_discovery.
+Analyzing dependencies
+[Expo-precompiled] Bundled SPM frameworks: SDWebImage, SDWebImageWebPCoder
+Fetching podspec for `ExpoFileSystem` from `../node_modules/expo-file-system/ios/ExpoFileSystem.podspec`
+Fetching podspec for `ExpoFont` from `../node_modules/expo-font/ios/ExpoFont.podspec`
+Fetching podspec for `ExpoImageManipulator` from `../node_modules/expo-image-manipulator/ios/ExpoImageManipulator.podspec`
+[Expo-precompiled] Stripping bundled dependency 'SDWebImageWebPCoder' from ExpoImageManipulator
+Fetching podspec for `ExpoModulesCore` from `../node_modules/expo-modules-core/ExpoModulesCore.podspec`
+Fetching podspec for `ExpoModulesWorklets` from `../node_modules/expo-modules-core/ExpoModulesWorklets.podspec`
+Fetching podspec for `React-Core-prebuilt` from `../node_modules/react-native/React-Core-prebuilt.podspec`
+[ReactNativeCore] Cache miss: downloading reactnative-core-0.88.2-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-debug.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 69 96.3M   69 66.4M    0     0   121M      0 --:--:-- --:--:-- --:--:--  121M100 96.3M  100 96.3M    0     0   122M      0 --:--:-- --:--:-- --:--:--  122M
+[ReactNativeCore] Verifying checksum for downloaded reactnative-core-0.88.2-debug.tar.gz...
+[Cache] SHA1 verified for reactnative-core-0.88.2-debug.tar.gz
+[ReactNativeCore] Saved reactnative-core-0.88.2-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[ReactNativeCore] Cache miss: downloading reactnative-core-0.88.2-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-release.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 30.5M  100 30.5M    0     0   106M      0 --:--:-- --:--:-- --:--:--  106M
+[ReactNativeCore] Verifying checksum for downloaded reactnative-core-0.88.2-release.tar.gz...
+[Cache] SHA1 verified for reactnative-core-0.88.2-release.tar.gz
+[ReactNativeCore] Saved reactnative-core-0.88.2-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[ReactNativeCore] Resolved stable ReactNativeCore-prebuilt version:
+[ReactNativeCore]   ../../ios/Pods/ReactNativeCore-artifacts/reactnative-core-0.88.2-debug.tar.gz
+[ReactNativeCore]   ../../ios/Pods/ReactNativeCore-artifacts/reactnative-core-0.88.2-release.tar.gz
+Fetching podspec for `ReactNativeDependencies` from `../node_modules/react-native/third-party-podspecs/ReactNativeDependencies.podspec`
+[ReactNativeDependencies] Using tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-debug.tar.gz
+[ReactNativeDependencies] Tarball reactnative-dependencies-0.88.2-debug.tar.gz already exists in Pods. Skipping download.
+[ReactNativeDependencies] Tarball reactnative-dependencies-0.88.2-release.tar.gz already exists in Pods. Skipping download.
+Fetching podspec for `hermes-engine` from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`
+[Hermes] Using release tarball from URL: https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-debug.tar.gz
+[Hermes] Cache miss: downloading hermes-ios-260318099.0.5-debug.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-debug.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 30.3M  100 30.3M    0     0   119M      0 --:--:-- --:--:-- --:--:--  120M
+[Hermes] Verifying checksum for downloaded hermes-ios-260318099.0.5-debug.tar.gz...
+[Hermes] SHA1 verified for hermes-ios-260318099.0.5-debug.tar.gz
+[Hermes] Saved hermes-ios-260318099.0.5-debug.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+[Hermes] Cache miss: downloading hermes-ios-260318099.0.5-release.tar.gz from https://repo.reactnative.dev/maven2/com/facebook/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-ios-release.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 52 24.2M   52 12.6M    0     0  78.2M      0 --:--:-- --:--:-- --:--:-- 78.2M100 24.2M  100 24.2M    0     0  98.4M      0 --:--:-- --:--:-- --:--:-- 98.4M
+[Hermes] Verifying checksum for downloaded hermes-ios-260318099.0.5-release.tar.gz...
+[Hermes] SHA1 verified for hermes-ios-260318099.0.5-release.tar.gz
+[Hermes] Saved hermes-ios-260318099.0.5-release.tar.gz to shared cache (/Users/runner/Library/Caches/ReactNative)
+Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
+Downloading dependencies
+Installing BoardVideo (1.0.0)
+Installing DoubleConversion (1.1.6)
+Installing EXConstants (58.0.16)
+Installing Expo (58.1.4)
+Installing ExpoApplication (58.1.2)
+Installing ExpoAsset (58.0.21)
+Installing ExpoAudio (58.0.12)
+Installing ExpoDocumentPicker (58.0.5)
+Installing ExpoDomWebView (58.0.2)
+Installing ExpoFileSystem (58.0.18)
+Installing ExpoFont (58.0.12)
+Installing ExpoHaptics (58.0.8)
+Installing ExpoIap (6.8.0)
+Installing ExpoImageManipulator (58.0.16)
+Installing ExpoImagePicker (58.0.10)
+Installing ExpoKeepAwake (58.0.4)
+Installing ExpoLinearGradient (58.0.4)
+Installing ExpoLocalization (58.0.5)
+Installing ExpoLogBox (58.0.16)
+Installing ExpoModulesCore (58.2.3)
+Installing ExpoModulesJSI (58.0.24)
+Installing ExpoModulesWorklets (58.2.3)
+Installing ExpoModulesWorkletsAdapter (58.2.3)
+Installing ExpoNotifications (58.1.12)
+Installing ExpoSharing (58.0.24)
+Installing ExpoSplashScreen (58.0.15)
+Installing ExpoStatusBar (58.0.6)
+Installing ExpoStoreReview (58.0.3)
+Installing ExpoSystemUI (58.0.7)
+Installing ExpoUI (58.2.0)
+Installing ExpoWidgets (58.0.34)
+Installing FBLazyVector (0.88.2)
+Installing Google-Mobile-Ads-SDK (13.13.0)
+Installing GoogleUserMessagingPlatform (3.1.0)
+Installing RCT-Folly (2024.11.18.00)
+Installing RCTDeprecation (0.88.2)
+Installing RCTRequired (0.88.2)
+Installing RCTSwiftUI (0.88.2)
+Installing RCTSwiftUIWrapper (0.88.2)
+Installing RCTTypeSafety (0.88.2)
+Installing RNCAsyncStorage (2.2.0)
+Installing RNGestureHandler (3.3.0)
+Installing RNGoogleMobileAds (17.6.1)
+Installing RNReanimated (4.7.1)
+Installing RNSVG (15.16.0)
+Installing RNWorklets (0.13.3)
+Installing React (0.88.2)
+Installing React-Core (0.88.2)
+Installing React-Core-prebuilt (0.88.2)
+Installing React-CoreModules (0.88.2)
+Installing React-Fabric (0.88.2)
+Installing React-FabricComponents (0.88.2)
+Installing React-FabricImage (0.88.2)
+Installing React-ImageManager (0.88.2)
+Installing React-Mapbuffer (0.88.2)
+Installing React-NativeModulesApple (0.88.2)
+Installing React-RCTActionSheet (0.88.2)
+Installing React-RCTAnimatedModuleProvider (0.88.2)
+Installing React-RCTAnimation (0.88.2)
+Installing React-RCTAppDelegate (0.88.2)
+Installing React-RCTBlob (0.88.2)
+Installing React-RCTFBReactNativeSpec (0.88.2)
+Installing React-RCTFabric (0.88.2)
+Installing React-RCTImage (0.88.2)
+Installing React-RCTLinking (0.88.2)
+Installing React-RCTNetwork (0.88.2)
+Installing React-RCTRuntime (0.88.2)
+Installing React-RCTSettings (0.88.2)
+Installing React-RCTText (0.88.2)
+Installing React-RCTVibration (0.88.2)
+Installing React-RuntimeApple (0.88.2)
+Installing React-RuntimeCore (0.88.2)
+Installing React-RuntimeHermes (0.88.2)
+Installing React-bridging (0.88.2)
+Installing React-callinvoker (0.88.2)
+Installing React-cxxreact (0.88.2)
+Installing React-cxxstableapi (0.88.2)
+Installing React-debug (0.88.2)
+Installing React-defaultsnativemodule (0.88.2)
+Installing React-domnativemodule (0.88.2)
+Installing React-featureflags (0.88.2)
+Installing React-featureflagsnativemodule (0.88.2)
+Installing React-graphics (0.88.2)
+Installing React-hermes (0.88.2)
+Installing React-idlecallbacksnativemodule (0.88.2)
+Installing React-intersectionobservernativemodule (0.88.2)
+Installing React-jserrorhandler (0.88.2)
+Installing React-jsi (0.88.2)
+Installing React-jsiexecutor (0.88.2)
+Installing React-jsinspector (0.88.2)
+Installing React-jsinspectorcdp (0.88.2)
+Installing React-jsinspectornetwork (0.88.2)
+Installing React-jsinspectortracing (0.88.2)
+Installing React-jsitooling (0.88.2)
+Installing React-jsitracing (0.88.2)
+Installing React-logger (0.88.2)
+Installing React-microtasksnativemodule (0.88.2)
+Installing React-mutationobservernativemodule (0.88.2)
+Installing React-networking (0.88.2)
+Installing React-oscompat (0.88.2)
+Installing React-perflogger (0.88.2)
+Installing React-performancecdpmetrics (0.88.2)
+Installing React-performancetimeline (0.88.2)
+Installing React-rendererconsistency (0.88.2)
+Installing React-renderercss (0.88.2)
+Installing React-rendererdebug (0.88.2)
+Installing React-resizeobservernativemodule (0.88.2)
+Installing React-runtimeexecutor (0.88.2)
+Installing React-runtimescheduler (0.88.2)
+Installing React-timing (0.88.2)
+Installing React-utils (0.88.2)
+Installing React-viewtransitionnativemodule (0.88.2)
+Installing React-webperformancenativemodule (0.88.2)
+Installing ReactAppDependencyProvider (0.88.2)
+Installing ReactCodegen (0.88.2)
+Installing ReactCommon (0.88.2)
+Installing ReactNativeDependencies (0.88.2)
+Installing SocketRocket (0.7.1)
+Installing Yoga (0.0.0)
+Installing boost (1.84.0)
+Installing fast_float (8.0.0)
+Installing fmt (12.1.0)
+Installing glog (0.3.5)
+Installing hermes-engine (260318099.0.5)
+Installing react-native-safe-area-context (5.11.1)
+Installing react-native-view-shot (6.1.1)
+[Expo] Ensuring required slices in ExpoModulesJSI.xcframework
+[Expo] Staged 2/2 shared SPM xcframework(s) (debug)
+Generating Pods project
+Setting USE_HERMES build settings
+Setting REACT_NATIVE_PATH build settings
+Setting SWIFT_ACTIVE_COMPILATION_CONDITIONS build settings
+[Ccache]: Removing Ccache from CC, LD, CXX & LDPLUSPLUS build settings
+Setting GCC_OPTIMIZATION_LEVEL to 2 for React Native pods in Release, and for Yoga, glog in all configurations
+[ReactNativeCore] Configuring xcconfig for prebuilt React Native Core...
+[ReactNativeCore] Prebuilt xcconfig configuration complete
+[ReactNativeDependencies] Configuring xcconfig for prebuilt React Native Dependencies...
+[ReactNativeDependencies] Prebuilt deps xcconfig configuration complete
+[SPM] Cleaning old SPM dependencies from Pods project
+[SPM] Adding SPM dependencies to Pods project
+[SPM] Adding SPM dependency on product ["OpenIAP"]
+[SPM]  Adding remote package to workspace: <XCRemoteSwiftPackageReference UUID=`46EB2E00028190`>
+[SPM]  Adding product dependency OpenIAP to ExpoIap
+[SPM]  Building ExpoIap into the shared products dir to avoid duplicate module maps
+[SPM] Adding SPM dependency on product ["OpenIAP"]
+[SPM]  Building ExpoIap into the shared products dir to avoid duplicate module maps
+[SPM] Adding SPM dependency on product ["OpenIAP"]
+[SPM]  Building ExpoIap into the shared products dir to avoid duplicate module maps
+
+
+[SPM] WARNING!!! If you're using Xcode 15 or earlier you might need to close and reopen the Xcode workspace
+
+
+
+[SPM] WARNING!!! Pod ExpoIap is using swift package(s) OpenIAP with static linking, this might cause linker errors. Consider using USE_FRAMEWORKS=dynamic, see https://github.com/facebook/react-native/pull/44627#issuecomment-2123119711 for more information
+
+[Privacy Manifest Aggregation] No existing PrivacyInfo.xcprivacy file found, creating a new one.
+[Privacy Manifest Aggregation] Reading .xcprivacy files to aggregate all used Required Reason APIs.
+file_root: Olsun
+Setting CLANG_CXX_LANGUAGE_STANDARD to c++20 on /Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj
+
+==================== DEPRECATION NOTICE =====================
+Calling `pod install` directly is deprecated in React Native
+because we are moving away from Cocoapods toward alternative
+solutions to build the project.
+* If you are using Expo, please run:
+`npx expo run:ios`
+* If you are using the Community CLI, please run:
+`yarn ios`
+=============================================================
+
+Pod install took 103 [s] to run
+Integrating client project
+
+[!] Please close any current Xcode sessions and use `Olsun.xcworkspace` for this project from now on.
+[Expo] Installing the build script for target ExpoWidgetsTarget
+warning: The @ExpoModule class 'CoreModule' (/Users/runner/work/olsun/olsun/node_modules/expo-modules-core/ios/Core/Modules/CoreModule.swift) is internal, so the generated modules provider cannot reference it. Declare it public to link it automatically, or use a lower access level such as private to opt it out of linking.
+[Expo] Installing the build script for target Olsun
+Pod installation complete! There are 125 dependencies from the Podfile and 126 total pods installed.
+[Expo-precompiled] Precompiled modules:
+[Expo-precompiled]   📦 ExpoFileSystem (58.0.18)
+[Expo-precompiled]   📦 ExpoFont (58.0.12)
+[Expo-precompiled]   📦 ExpoImageManipulator (58.0.16)
+[Expo-precompiled]       ∟ SDWebImage.xcframework (5.21.6)
+[Expo-precompiled]       ∟ SDWebImageWebPCoder.xcframework (0.15.0)
+[Expo-precompiled]   📦 ExpoModulesCore (58.2.3)
+[Expo-precompiled]   📦 ExpoModulesWorklets (58.2.3)
+[Expo] Disabling SWIFT_EMIT_MODULE_INTERFACE for pod targets (prebuilt React compatibility)
+[Expo] Ensured modular React header flags on 0 xcconfig(s)
+[Expo-precompiled] Looking for ExpoModulesCore.xcframework at: /Users/runner/work/olsun/olsun/ios/Pods/ExpoModulesCore/ExpoModulesCore.xcframework
+[Expo-precompiled] Adding ExpoModulesJSI header search paths to all targets
+[Expo-precompiled] Adding ExpoModulesWorklets header search paths to ExpoModulesWorkletsAdapter
+[Expo-precompiled] Adding ExpoModulesWorklets header search paths to ExpoUI
+[Expo] Adding '[Expo] Remove duplicate codegen output' build phase to ReactCodegen
+[Expo] Raised deployment target for Expo modules matching ExpoModulesCore:
+  ExpoIap (iOS=16.4)
+[Expo] Raised resource bundle deployment targets to match their pods: Google-Mobile-Ads-SDK-GoogleMobileAdsResources, GoogleUserMessagingPlatform-UserMessagingPlatformResources, RNCAsyncStorage-RNCAsyncStorage_resources
+
+[!] Unable to determine whether to build `DoubleConversion` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `DoubleConversion` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `DoubleConversion` as a module
+
+Defaulting to skip building `DoubleConversion` as a module.
+
+[!] Unable to determine whether to build `RCT-Folly` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `RCT-Folly` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `RCT-Folly` as a module
+
+Defaulting to skip building `RCT-Folly` as a module.
+
+[!] Unable to determine whether to build `React-jsinspector` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `React-jsinspector` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `React-jsinspector` as a module
+
+Defaulting to skip building `React-jsinspector` as a module.
+
+[!] Unable to determine whether to build `SocketRocket` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `SocketRocket` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `SocketRocket` as a module
+
+Defaulting to skip building `SocketRocket` as a module.
+
+[!] Unable to determine whether to build `boost` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `boost` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `boost` as a module
+
+Defaulting to skip building `boost` as a module.
+
+[!] Unable to determine whether to build `fast_float` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `fast_float` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `fast_float` as a module
+
+Defaulting to skip building `fast_float` as a module.
+
+[!] Unable to determine whether to build `fmt` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `fmt` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `fmt` as a module
+
+Defaulting to skip building `fmt` as a module.
+
+[!] Unable to determine whether to build `glog` as a module due to a conflict between the following target definitions:
+	- `Pods-Olsun` requires `glog` as a module
+	- `Pods-ExpoWidgetsTarget` does not require `glog` as a module
+
+Defaulting to skip building `glog` as a module.
+
+[!] ExpoFileSystem has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoFont has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoImageManipulator has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoModulesCore has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoModulesWorklets has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] React-Core-prebuilt has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ReactNativeDependencies has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] hermes-engine has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
