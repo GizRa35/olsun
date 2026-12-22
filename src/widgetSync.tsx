@@ -32,7 +32,7 @@ export async function syncWidgets() {
   try {
     const dir = new Directory(widgetsDirectory);
     if (!dir.exists) dir.create({ intermediates: true });
-    const old = dir.list().filter((f): f is File => f instanceof File && f.name.startsWith('olsun-'));
+    const old = dir.list().filter((f): f is File => f instanceof File && f.name.startsWith('olsun-') && f.name.endsWith('.jpg'));
     const keep = async (node: React.ReactNode, w: number, h: number, out: number) => {
       const tmp = await captureNode(node, w, h, out);
       const dst = new File(dir, `olsun-${uid()}.jpg`);
@@ -52,27 +52,39 @@ export async function syncWidgets() {
       };
     };
     const empty = L('Olsun’u aç ve ilk hayalini as', 'Open Olsun and pin your first dream');
-    if (!today) HedefWidget.updateSnapshot({ empty });
-    else if (Platform.OS === 'ios') {
+    const name = (u?: string) => (u ? u.split('/').pop() : undefined);
+    // iPhone'daki yerli widget bu dosyayı okur (scripts/widget-yerli)
+    const manifest: { empty: string; hedef: object[]; pano: object | null } = { empty, hedef: [], pano: null };
+    let timeline: { date: Date; props: WProps }[] | null = null;
+    let snap: WProps | null = null;
+    if (today && Platform.OS === 'ios') {
       const start = list.findIndex((g) => g.item.id === today.item.id);
       const n = Math.min(4, list.length);
       const made: WProps[] = [];
       for (let i = 0; i < n; i++) made.push(await propsOf(list[(start + i) % list.length]));
-      HedefWidget.updateTimeline(
-        // iPhone widget'lara 30 MB bellek verir ve bütün günlerin görselini birden açar: gün ve görsel boyu küçük tutulur
-        Array.from({ length: Math.max(n, 5) }, (_, d) => {
-          const date = new Date();
-          if (d) {
-            date.setDate(date.getDate() + d);
-            date.setHours(0, 1, 0, 0);
-          }
-          return { date, props: made[d % n] };
-        }),
-      );
-    } else HedefWidget.updateSnapshot(await propsOf(today));
-
-    if (board) PanoWidget.updateSnapshot({ small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 760), label: board.name, url: 'olsun://', empty });
-    else PanoWidget.updateSnapshot({ empty });
+      timeline = Array.from({ length: Math.max(n, 5) }, (_, d) => {
+        const date = new Date();
+        if (d) {
+          date.setDate(date.getDate() + d);
+          date.setHours(0, 1, 0, 0);
+        }
+        return { date, props: made[d % n] };
+      });
+      manifest.hedef = timeline.map((t) => ({ at: t.date.getTime(), small: name(t.props.small), wide: name(t.props.wide), url: t.props.url, label: t.props.label }));
+    } else if (today) snap = await propsOf(today);
+    const panoProps: WProps = board
+      ? { small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 760), label: board.name, url: 'olsun://', empty }
+      : { empty };
+    if (board) manifest.pano = { small: name(panoProps.small), url: 'olsun://', label: board.name };
+    if (Platform.OS === 'ios') {
+      const mf = new File(dir, 'olsun-widget.json');
+      if (mf.exists) mf.delete();
+      mf.create();
+      mf.write(JSON.stringify(manifest));
+    }
+    if (timeline) HedefWidget.updateTimeline(timeline);
+    else HedefWidget.updateSnapshot(snap ?? { empty });
+    PanoWidget.updateSnapshot(panoProps);
     old.forEach((f) => { try { f.delete(); } catch {} });
     lastKey = key;
     if (process.env.EXPO_PUBLIC_DENEME === '1') log('OLSUN widget tamam', dir.uri);

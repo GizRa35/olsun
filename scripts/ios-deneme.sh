@@ -23,5 +23,5 @@ rm -f /tmp/w-*; (cd scripts/widget-test && xcodegen > /dev/null && xcodebuild te
 for f in /tmp/w-*.png; do sips -Z 1100 -s format jpeg "$f" --out "shots/$(basename "$f" .png).jpg" > /dev/null; done; cp /tmp/w-*.txt shots/
 xcrun simctl spawn "$ID" log show --last 8m --style compact --predicate 'process CONTAINS "ExpoWidgets" OR (process == "chronod" AND eventMessage CONTAINS "gizra35")' 2>/dev/null | grep -iE "error|fail|exceed|memory|expowidgets|crash" | cut -c1-300 | tail -60 > shots/widget-log.txt
 cat "$D/Documents/deneme.txt" >> shots/widget-log.txt
-G=$(xcrun simctl get_app_container "$ID" com.gizra35.olsun groups 2>/dev/null | awk '{print $2}' | head -1); find "$G" -name 'olsun-*.jpg' -exec cp {} shots/ \;
+G=$(xcrun simctl get_app_container "$ID" com.gizra35.olsun groups 2>/dev/null | awk '{print $2}' | head -1); find "$G" -name 'olsun-*.jpg' -exec cp {} shots/ \;; cp "$G/ExpoWidgets/olsun-widget.json" shots/ 2>/dev/null || true
 ls -la shots

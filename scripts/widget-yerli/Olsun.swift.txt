@@ -1,0 +1,125 @@
+import WidgetKit
+import SwiftUI
+import ImageIO
+
+// Olsun widget'ı: JavaScript katmanı olmadan, uygulamanın ortak klasöre yazdığı
+// olsun-widget.json dosyasını ve görselleri doğrudan okur.
+enum OlsunStore {
+  static let group = "__GROUP__"
+  static var dir: URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
+      .appendingPathComponent("ExpoWidgets", isDirectory: true)
+  }
+  struct Item: Codable { var at: Double?; var small: String?; var wide: String?; var url: String?; var label: String? }
+  struct Manifest: Codable { var hedef: [Item]?; var pano: Item?; var empty: String? }
+
+  static func load() -> Manifest? {
+    guard let u = dir?.appendingPathComponent("olsun-widget.json"),
+          let d = try? Data(contentsOf: u) else { return nil }
+    return try? JSONDecoder().decode(Manifest.self, from: d)
+  }
+
+  static func image(_ name: String?, maxPixel: CGFloat) -> UIImage? {
+    guard let name, !name.isEmpty, let base = dir else { return nil }
+    let file = (name as NSString).lastPathComponent
+    let url = base.appendingPathComponent(file)
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+    let opts: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceShouldCacheImmediately: true,
+    ]
+    guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+    return UIImage(cgImage: cg)
+  }
+}
+
+struct OlsunEntry: TimelineEntry {
+  let date: Date
+  let item: OlsunStore.Item?
+  let empty: String
+}
+
+struct OlsunProvider: TimelineProvider {
+  let pano: Bool
+  static let fallback = Locale.preferredLanguages.first?.hasPrefix("tr") == true
+    ? "Olsun’u aç ve ilk hayalini as" : "Open Olsun and pin your first dream"
+
+  func placeholder(in context: Context) -> OlsunEntry {
+    OlsunEntry(date: Date(), item: nil, empty: "Olsun")
+  }
+
+  private func entries() -> [OlsunEntry] {
+    let now = Date()
+    guard let m = OlsunStore.load() else { return [OlsunEntry(date: now, item: nil, empty: Self.fallback)] }
+    let empty = (m.empty?.isEmpty == false ? m.empty! : Self.fallback)
+    if pano { return [OlsunEntry(date: now, item: m.pano, empty: empty)] }
+    let list = (m.hedef ?? []).sorted { ($0.at ?? 0) < ($1.at ?? 0) }
+    if list.isEmpty { return [OlsunEntry(date: now, item: nil, empty: empty)] }
+    let past = list.filter { ($0.at ?? 0) / 1000 <= now.timeIntervalSince1970 }
+    var out = [OlsunEntry(date: now, item: past.last ?? list.first, empty: empty)]
+    for it in list where (it.at ?? 0) / 1000 > now.timeIntervalSince1970 {
+      out.append(OlsunEntry(date: Date(timeIntervalSince1970: (it.at ?? 0) / 1000), item: it, empty: empty))
+    }
+    return out
+  }
+
+  func getSnapshot(in context: Context, completion: @escaping (OlsunEntry) -> Void) {
+    completion(entries().first ?? placeholder(in: context))
+  }
+
+  func getTimeline(in context: Context, completion: @escaping (Timeline<OlsunEntry>) -> Void) {
+    let list = entries()
+    let next = Calendar.current.date(byAdding: .hour, value: 6, to: list.last?.date ?? Date()) ?? Date()
+    completion(Timeline(entries: list, policy: .after(next)))
+  }
+}
+
+struct OlsunView: View {
+  @Environment(\.widgetFamily) var family
+  let entry: OlsunEntry
+  static let sage = Color(red: 0.749, green: 0.816, blue: 0.706)
+  static let ink = Color(red: 0.141, green: 0.220, blue: 0.169)
+
+  var body: some View {
+    let wide = family == .systemMedium
+    let name = wide ? (entry.item?.wide ?? entry.item?.small) : entry.item?.small
+    let img = OlsunStore.image(name, maxPixel: wide ? 760 : 420)
+    content(img)
+      .widgetURL(URL(string: entry.item?.url ?? "olsun://"))
+      .olsunBackground(Self.sage)
+  }
+
+  @ViewBuilder
+  private func content(_ img: UIImage?) -> some View {
+    if let img {
+      Image(uiImage: img)
+        .resizable()
+        .scaledToFill()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+    } else {
+      VStack(spacing: 6) {
+        Text("✦").font(.system(size: 26, weight: .bold)).foregroundColor(Color(red: 0.957, green: 0.514, blue: 0.435))
+        Text(entry.empty)
+          .font(.system(size: 14, weight: .bold))
+          .foregroundColor(Self.ink)
+          .multilineTextAlignment(.center)
+      }
+      .padding(14)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+}
+
+extension View {
+  @ViewBuilder
+  func olsunBackground(_ color: Color) -> some View {
+    if #available(iOSApplicationExtension 17.0, *) {
+      self.containerBackground(for: .widget) { color }
+    } else {
+      self.background(color)
+    }
+  }
+}

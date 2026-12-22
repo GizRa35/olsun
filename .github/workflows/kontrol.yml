@@ -83,6 +83,7 @@ jobs:
           X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
       - run: npm ci
       - run: npx expo prebuild --platform ios --no-install 2>&1 | tee prebuild.log
+      - run: node scripts/widget-yerli.mjs
       - run: set -o pipefail; cd ios && pod install 2>&1 | tee ../pod.log | tail -20
       - name: Simülatör için derle
         run: |

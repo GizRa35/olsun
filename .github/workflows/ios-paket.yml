@@ -45,6 +45,7 @@ jobs:
       - name: Sürüm numarası
         run: node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json'));a.expo.ios.buildNumber='${{ github.run_number }}';fs.writeFileSync('app.json',JSON.stringify(a,null,2))"
       - run: npx expo prebuild --platform ios --no-install
+      - run: node scripts/widget-yerli.mjs
       - run: cd ios && pod install
       - name: Arşivle
         run: |
