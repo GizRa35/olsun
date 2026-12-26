@@ -13,24 +13,29 @@ enum OlsunStore {
   struct Item: Codable { var at: Double?; var small: String?; var wide: String?; var url: String?; var label: String? }
   struct Manifest: Codable { var hedef: [Item]?; var pano: Item?; var empty: String? }
 
+  // Sorun olursa widget'ın altında küçük bir ipucu: g = ortak klasör yok, l = liste yok, j = liste okunamadı, r = görsel açılamadı
+  static var why = ""
   static func load() -> Manifest? {
-    guard let u = dir?.appendingPathComponent("olsun-widget.json"),
-          let d = try? Data(contentsOf: u) else { return nil }
-    return try? JSONDecoder().decode(Manifest.self, from: d)
+    guard let base = dir else { why = "g"; return nil }
+    let u = base.appendingPathComponent("olsun-widget.json")
+    guard let d = try? Data(contentsOf: u) else { why = "l"; return nil }
+    guard let m = try? JSONDecoder().decode(Manifest.self, from: d) else { why = "j"; return nil }
+    why = ""
+    return m
   }
 
   static func image(_ name: String?, maxPixel: CGFloat) -> UIImage? {
     guard let name, !name.isEmpty, let base = dir else { return nil }
     let file = (name as NSString).lastPathComponent
     let url = base.appendingPathComponent(file)
-    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { why = "r"; return nil }
     let opts: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,
       kCGImageSourceThumbnailMaxPixelSize: maxPixel,
       kCGImageSourceCreateThumbnailWithTransform: true,
       kCGImageSourceShouldCacheImmediately: true,
     ]
-    guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+    guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { why = "r"; return nil }
     return UIImage(cgImage: cg)
   }
 }
@@ -39,6 +44,7 @@ struct OlsunEntry: TimelineEntry {
   let date: Date
   let item: OlsunStore.Item?
   let empty: String
+  var why: String = OlsunStore.why
 }
 
 struct OlsunProvider: TimelineProvider {
@@ -106,6 +112,8 @@ struct OlsunView: View {
           .font(.system(size: 14, weight: .bold))
           .foregroundColor(Self.ink)
           .multilineTextAlignment(.center)
+        let w = entry.why.isEmpty ? (entry.item != nil ? "r" : "") : entry.why
+        if !w.isEmpty { Text(w).font(.system(size: 9)).foregroundColor(Self.ink.opacity(0.4)) }
       }
       .padding(14)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
