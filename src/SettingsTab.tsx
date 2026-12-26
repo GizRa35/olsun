@@ -47,7 +47,8 @@ export function SettingsTab({ premium, onNeedPro }: { premium: boolean; onNeedPr
       ]);
     }
     setN({ on });
-    if (on) sendSample().catch(() => {});
+    // yeniden planlama önce bütün bildirimleri siler; örnek ondan sonra kurulmalı
+    if (on) reschedule().then(sendSample).catch((e) => Alert.alert(L('Bildirim gönderilemedi', 'Couldn’t send a notification'), String(e?.message ?? e)));
   };
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;

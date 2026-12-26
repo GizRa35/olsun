@@ -48,6 +48,13 @@ export async function sendSample(): Promise<void> {
   });
 }
 
+export async function notifStatus(): Promise<string> {
+  if (web) return '';
+  const p = await Notifications.getPermissionsAsync();
+  const list = await Notifications.getAllScheduledNotificationsAsync();
+  return `izin: ${p.granted ? 'var' : p.status}, planlı: ${list.length}`;
+}
+
 let running: Promise<void> | null = null;
 /** Önümüzdeki 10 günü yeniden planlar (uygulama açılınca ve hedefler değişince) */
 export function reschedule(): Promise<void> {

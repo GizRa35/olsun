@@ -7,7 +7,8 @@ import { L } from './i18n';
 import { todaysGoal, useStore } from './store';
 import { C, shadow } from './theme';
 import { Btn, Page, T } from './ui';
-import { syncWidgets } from './widgetSync';
+import { notifStatus } from './notify';
+import { resetWidgetSync, syncWidgets, widgetStatus } from './widgetSync';
 
 /** Ana ekrana ekleme: Android'de telefon kendisi ekler, iPhone'da Apple yalnızca kullanıcıya izin verir */
 export function WidgetHelp({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -15,7 +16,15 @@ export function WidgetHelp({ visible, onClose }: { visible: boolean; onClose: ()
   const goal = todaysGoal(state);
   const board = state.boards.find((b) => b.id === state.activeBoard) ?? state.boards[0];
   const [manual, setManual] = useState(false);
-  useEffect(() => { if (visible) syncWidgets(); }, [visible]);
+  const [diag, setDiag] = useState('');
+  const refresh = async () => {
+    resetWidgetSync();
+    await syncWidgets();
+    const w = widgetStatus;
+    const n = await notifStatus().catch((e) => String(e));
+    setDiag(`Widget: ${w.step}${w.error ? ` — ${w.error}` : ''} · görsel ${w.files} · liste ${w.manifest ? 'var' : 'yok'} · ${w.at}\nKlasör: ${w.dir || 'yok'}\nBildirim: ${n}`);
+  };
+  useEffect(() => { if (visible) refresh(); }, [visible]);
   const droid = Platform.OS === 'android';
   const pin = (name: 'OlsunHedef' | 'OlsunPano') => {
     if (pinWidget(name)) return;
@@ -66,6 +75,7 @@ export function WidgetHelp({ visible, onClose }: { visible: boolean; onClose: ()
         {!droid && <T kind="small">{other}</T>}
         <T kind="small">{L('Bugün sekmesinde seçtiğin hayal widget’ta görünür.', 'The dream you pick on the Today tab appears in the widget.')}</T>
         <Btn kind="light" label={L('Anladım', 'Got it')} onPress={onClose} />
+        {!!diag && <T kind="small" style={{ opacity: 0.6, fontSize: 11 }}>{diag}</T>}
       </View>
     </Page>
   );

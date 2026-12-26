@@ -13,11 +13,14 @@ import { HedefWidget, PanoWidget, type WProps } from './widgets/OlsunWidgets';
 let busy = false;
 let again = false;
 let lastKey = '';
+/** Telefonda ne olduğunu görebilmek için son eşitlemenin özeti (Ana ekrana ekle ekranında gösterilir) */
+export const widgetStatus: { at: string; step: string; error: string; dir: string; files: number; manifest: boolean } = { at: '', step: 'başlamadı', error: '', dir: '', files: 0, manifest: false };
+export function resetWidgetSync() { lastKey = ''; }
 const log = (...a: string[]) => { if (process.env.EXPO_PUBLIC_DENEME === '1') say(...a); };
 
 export async function syncWidgets() {
   if (Platform.OS === 'web') return;
-  if (!widgetsDirectory) return log('OLSUN widget HATA', 'ortak klasör yok');
+  if (!widgetsDirectory) { widgetStatus.step = 'ortak klasör yok'; return log('OLSUN widget HATA', 'ortak klasör yok'); }
   if (busy) {
     again = true;
     return;
@@ -29,10 +32,15 @@ export async function syncWidgets() {
   const key = JSON.stringify([new Date().toDateString(), today?.item.id, board, list.map((g) => [g.item.src, g.item.caption, g.goal.title, g.goal.affirmation, g.goal.steps.find((x) => !x.done)?.text])]);
   if (key === lastKey) return;
   busy = true;
+  widgetStatus.at = new Date().toLocaleTimeString();
+  widgetStatus.error = '';
+  widgetStatus.dir = widgetsDirectory;
   try {
+    widgetStatus.step = 'klasör';
     const dir = new Directory(widgetsDirectory);
     if (!dir.exists) dir.create({ intermediates: true });
     const old = dir.list().filter((f): f is File => f instanceof File && f.name.startsWith('olsun-') && f.name.endsWith('.jpg'));
+    widgetStatus.step = 'görsel hazırlanıyor';
     const keep = async (node: React.ReactNode, w: number, h: number, out: number) => {
       const tmp = await captureNode(node, w, h, out);
       const dst = new File(dir, `olsun-${uid()}.jpg`);
@@ -76,21 +84,31 @@ export async function syncWidgets() {
       ? { small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 760), label: board.name, url: 'olsun://', empty }
       : { empty };
     if (board) manifest.pano = { small: name(panoProps.small), url: 'olsun://', label: board.name };
+    widgetStatus.step = 'liste yazılıyor';
     if (Platform.OS === 'ios') {
       const mf = new File(dir, 'olsun-widget.json');
       if (mf.exists) mf.delete();
       mf.create();
       mf.write(JSON.stringify(manifest));
     }
+    widgetStatus.step = 'widget yenileniyor';
     if (timeline) HedefWidget.updateTimeline(timeline);
     else HedefWidget.updateSnapshot(snap ?? { empty });
     PanoWidget.updateSnapshot(panoProps);
     old.forEach((f) => { try { f.delete(); } catch {} });
     lastKey = key;
+    widgetStatus.step = 'tamam';
     if (process.env.EXPO_PUBLIC_DENEME === '1') log('OLSUN widget tamam', dir.uri);
   } catch (e) {
+    widgetStatus.error = String((e as Error)?.message ?? e).slice(0, 200);
     if (process.env.EXPO_PUBLIC_DENEME === '1') log('OLSUN widget HATA', String(e));
   }
+  try {
+    const d = new Directory(widgetsDirectory);
+    const all = d.exists ? d.list() : [];
+    widgetStatus.files = all.filter((f) => f.name.endsWith('.jpg')).length;
+    widgetStatus.manifest = all.some((f) => f.name === 'olsun-widget.json');
+  } catch {}
   busy = false;
   if (again) {
     again = false;
