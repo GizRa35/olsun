@@ -134,8 +134,9 @@ await step('Satış ülkeleri', async () => {
 });
 
 await step('İnceleme ekibi bilgileri', async () => {
-  if (!M.review.contactPhone) throw new Error('Telefon numarası eksik — store/appstore-tr.json içine review.contactPhone eklenmeli (ör. +90 5xx xxx xx xx)');
+  // Telefon herkese açık depoda tutulmaz; App Store Connect'e elle girildi, boşsa dokunulmaz
   const attributes = { ...M.review };
+  if (!attributes.contactPhone) delete attributes.contactPhone;
   let existing = null;
   try { existing = (await api('GET', `/appStoreVersions/${version.id}/appStoreReviewDetail`)).data; } catch {}
   if (existing) await api('PATCH', `/appStoreReviewDetails/${existing.id}`, { data: { type: 'appStoreReviewDetails', id: existing.id, attributes } });
