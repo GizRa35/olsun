@@ -32,3 +32,39 @@ struct ${w.name}: Widget {
   console.log('yerli widget yazıldı:', w.name);
   first = false;
 }
+
+// Widget'ı React Native'den ayır: gerçek iPhone widget'lara ~30 MB bellek verir; React/Hermes
+// çerçeveleri yüklenince sistem widget'ı kapatıyor ve gri kutu kalıyordu.
+const names = plug.widgets.map((w) => `    ${w.name}()`).join('\n');
+fs.writeFileSync(path.join(dir, 'index.swift'), `import WidgetKit
+import SwiftUI
+
+@main
+struct OlsunWidgetBundle: WidgetBundle {
+  var body: some Widget {
+${names}
+  }
+}
+`);
+console.log('index.swift: yalnız Olsun widgetları');
+
+const podfile = path.join(root, 'ios', 'Podfile');
+let pod = fs.readFileSync(podfile, 'utf8');
+const reqLine = pod.split('\n').find((l) => l.includes('expo-widgets/package.json') && l.includes('scripts/autolinking'));
+const start = reqLine ? pod.indexOf(reqLine) : -1;
+const tgt = pod.indexOf('target "ExpoWidgetsTarget" do');
+if (start >= 0 && tgt > start) {
+  // hedef bloğu: "target ... do" ile başlayıp en dıştaki "end" ile biter
+  const lines = pod.slice(tgt).split('\n');
+  let depth = 0, n = 0;
+  for (; n < lines.length; n++) {
+    const l = lines[n].trim();
+    if (/\bdo(\s*\|.*\|)?$/.test(l) || /^(if|unless|case|begin|def)\b/.test(l)) depth++;
+    if (l === 'end') { depth--; if (depth === 0) break; }
+  }
+  const endIdx = tgt + lines.slice(0, n + 1).join('\n').length;
+  pod = pod.slice(0, start) + pod.slice(endIdx);
+  pod = pod.replace(/^\s*expo_widgets_post_install\(installer\)\s*\n/m, '');
+  fs.writeFileSync(podfile, pod);
+  console.log('Podfile: widget hedefinden React Native çıkarıldı');
+} else throw new Error('Podfile içinde ExpoWidgetsTarget bloğu bulunamadı');

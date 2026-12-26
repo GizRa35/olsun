@@ -6,7 +6,7 @@ import { exportBackup, importBackup } from './backup';
 import { PRIVACY_URL, SUPPORT_EMAIL } from './config';
 import { L } from './i18n';
 import { Icon } from './icons';
-import { askPermission, reschedule } from './notify';
+import { askPermission, sendSample, reschedule } from './notify';
 import { usePurchased } from './premium';
 import { setState, useStore } from './store';
 import { C } from './theme';
@@ -47,6 +47,7 @@ export function SettingsTab({ premium, onNeedPro }: { premium: boolean; onNeedPr
       ]);
     }
     setN({ on });
+    if (on) sendSample().catch(() => {});
   };
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;

@@ -34,6 +34,20 @@ export async function askPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/** Hatırlatmalar açılınca hemen görülsün diye birkaç saniye sonra tek bir örnek bildirim */
+export async function sendSample(): Promise<void> {
+  if (web) return;
+  const goals = openGoals(getState().boards);
+  const g = goals[Math.floor(Math.random() * Math.max(1, goals.length))];
+  const content = g
+    ? textFor(g, 0)
+    : { title: 'Olsun', body: L('Hatırlatmalar açık. Hayallerin gün içinde rastgele saatlerde karşına çıkacak.', 'Reminders are on. Your dreams will pop up at random times.') };
+  await Notifications.scheduleNotificationAsync({
+    content: { ...content, ...(g ? { data: { boardId: g.board.id, itemId: g.item.id } } : {}) },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5 },
+  });
+}
+
 let running: Promise<void> | null = null;
 /** Önümüzdeki 10 günü yeniden planlar (uygulama açılınca ve hedefler değişince) */
 export function reschedule(): Promise<void> {
