@@ -180,7 +180,9 @@ for (const plan of groupId ? PLANS : []) {
   await step(`${plan.sku}: inceleme görseli`, async () => {
     if (!fs.existsSync('store/review-premium.png')) return 'görsel henüz hazır değil';
     const cur = await api('GET', `/subscriptions/${subId}/appStoreReviewScreenshot`).catch(() => null);
-    if (cur?.data) return 'zaten var';
+    const st = cur?.data?.attributes?.assetDeliveryState?.state;
+    if (cur?.data && st === 'COMPLETE') return 'zaten var';
+    if (cur?.data) await api('DELETE', `/subscriptionAppStoreReviewScreenshots/${cur.data.id}`).catch(() => null);
     await uploadAsset('/subscriptionAppStoreReviewScreenshots', 'subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', subId, 'store/review-premium.png');
   });
 }
