@@ -1,0 +1,38 @@
+Yapı 20: VALID
+İçerik hakları beyanı: üçüncü taraf içerik yok ✅
+Sürüm 1.0 zaten var (durum: READY_FOR_REVIEW)
+Yenilikler metni yazılmadı (ilk sürümde gerekmez): Error: PATCH /appStoreVersionLocalizations/b062f03a-6591-4fc2-b3be-fd9f8d8e48cb -> 409: {
+  "errors" : [ {
+    "id" : "a
+Yenilikler metni yazılmadı (ilk sürümde gerekmez): Error: PATCH /appStoreVersionLocalizations/3bb269d1-27d9-4d86-ac0b-8a4d6e592e61 -> 409: {
+  "errors" : [ {
+    "id" : "5
+Yapı 20 sürüme bağlandı ✅
+Sürüm gönderime eklenemedi: Error: POST /reviewSubmissionItems -> 409: {
+  "errors" : [ {
+    "id" : "f485ca95-9cd2-4c72-8680-c102774c109c",
+    "status" : "409",
+    "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID.NOT_ALLOWED",
+    "title" : "appStoreVersion with id be64e95b-5d02-4c20-90fe-270bdcdfd1bc was already added to this reviewSubmission.",
+    "source" : {
+      "pointer" : "/data/relationships/appStoreVersion"
+    }
+  } ]
+}
+  yok: /subscriptionGroups/22734648/subscriptionGroupVersions?limit=10 Error: GET /subscriptionGroups/22734648/subscriptionGroupVersions?limit=10 -> 404: {
+  "errors" : [ {
+    "id" : "2b9e87
+Grup sürümleri: 36b975d1-1646-4ca3-919b-cad8d2bea8f4:DEVELOPER_REJECTED
+Gönderime eklendi: abonelik grubu Olsun Pro ✅
+  yok: /subscriptions/6850226109/subscriptionVersions?limit=10 Error: GET /subscriptions/6850226109/subscriptionVersions?limit=10 -> 404: {
+  "errors" : [ {
+    "id" : "852bac66-bda2-
+olsun_aylik sürümleri: 65e35a15-ffb0-4456-92e8-6d0efde28992:DEVELOPER_REJECTED
+Gönderime eklendi: abonelik olsun_aylik ✅
+  yok: /subscriptions/6850225042/subscriptionVersions?limit=10 Error: GET /subscriptions/6850225042/subscriptionVersions?limit=10 -> 404: {
+  "errors" : [ {
+    "id" : "d9d192e2-c3b8-
+olsun_yillik sürümleri: 0494c771-de95-47ce-93f2-3b7d42e7cfca:DEVELOPER_REJECTED
+Gönderime eklendi: abonelik olsun_yillik ✅
+Sürüm 1.0 Apple incelemesine gönderildi ✅
+Gönderim durumu: WAITING_FOR_REVIEW · öğe sayısı: 4
