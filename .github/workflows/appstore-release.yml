@@ -2,6 +2,8 @@
 name: App Store güncellemesi gönder
 
 on:
+  push:
+    branches: ['gonder']
   workflow_dispatch:
     inputs:
       version:
@@ -18,6 +20,9 @@ on:
         description: "İncelemeye gönderilsin mi? (evet/hayır)"
         required: true
         default: "hayır"
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -43,4 +48,11 @@ jobs:
           BUILD: ${{ github.event.inputs.build }}
           WHATS_NEW: ${{ github.event.inputs.whats_new }}
           SUBMIT: ${{ github.event.inputs.submit }}
-        run: node scripts/asc-release.mjs
+        run: |
+          if [ -f gonder.env ]; then set -a; . ./gonder.env; set +a; fi
+          node scripts/asc-release.mjs 2>&1 | tee durum.log; exit ${PIPESTATUS[0]}
+      - name: Sonucu sakla
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: rm -f "$EXPO_ASC_API_KEY_PATH"; bash scripts/sonuc-gonder.sh gonder "${{ job.status }}"

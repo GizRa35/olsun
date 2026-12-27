@@ -116,7 +116,7 @@ if (!SUBMIT) { console.log('SUBMIT=hayır: gönderilmedi.'); process.exit(0); }
 
 // 5a) Henüz incelenmemiş uygulama içi ürünleri (Premium) bu sürümle birlikte gönder
 try {
-  const iaps = await api('GET', `/v1/apps/${APP_ID}/inAppPurchasesV2?limit=50`);
+  const iaps = await api('GET', `/apps/${APP_ID}/inAppPurchasesV2?limit=50`);
   for (const p of iaps.data) {
     if (p.attributes.state === 'READY_TO_SUBMIT') {
       await api('POST', '/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions',
@@ -127,6 +127,22 @@ try {
 } catch (e) {
   console.log('Uygulama içi ürün eklenemedi: ' + String(e).slice(0, 1200));
 }
+// 5a2) Abonelikler (ilk abonelik grubu sürümle birlikte gönderilmeli)
+try {
+  const groups = await api('GET', `/apps/${APP_ID}/subscriptionGroups?limit=10`);
+  for (const g of groups.data) {
+    const subsList = await api('GET', `/subscriptionGroups/${g.id}/subscriptions?limit=20`);
+    for (const p of subsList.data) {
+      if (['READY_TO_SUBMIT', 'DEVELOPER_ACTION_NEEDED', 'REJECTED'].includes(p.attributes.state)) {
+        try {
+          await api('POST', '/subscriptionSubmissions', { data: { type: 'subscriptionSubmissions',
+            relationships: { subscription: { data: { type: 'subscriptions', id: p.id } } } } });
+          console.log(`Abonelik incelemeye eklendi: ${p.attributes.productId} ✅`);
+        } catch (e) { console.log(`Abonelik eklenemedi ${p.attributes.productId}: ${String(e).slice(0, 600)}`); }
+      } else console.log(`Abonelik: ${p.attributes.productId} (durum: ${p.attributes.state})`);
+    }
+  }
+} catch (e) { console.log('Abonelikler okunamadı: ' + String(e).slice(0, 600)); }
 const open = await api('GET', `/reviewSubmissions?filter[app]=${APP_ID}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`);
 let sub = open.data[0];
 if (!sub) {
@@ -143,3 +159,6 @@ try {
 }
 await api('PATCH', `/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
 console.log(`Sürüm ${VERSION} Apple incelemesine gönderildi ✅`);
+
+const done = (await api('GET', `/reviewSubmissions/${sub.id}?include=items`));
+console.log('Gönderim durumu:', done.data.attributes.state, '· öğe sayısı:', (done.included || []).length);
