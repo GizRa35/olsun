@@ -6,7 +6,7 @@ import { captureNode } from './capture';
 import { BoardWidgetFrame, WidgetFrame } from './frames';
 import { say } from './deneme';
 import { L } from './i18n';
-import { getState, openGoals, todaysGoal, uid, type GoalRef } from './store';
+import { dreams, getState, todaysDream, uid, type GoalRef } from './store';
 import { HedefWidget, PanoWidget, type WProps } from './widgets/OlsunWidgets';
 
 /** Widget görsellerini hazırlar. iPhone'da önümüzdeki 7 gün için ayrı hedefler sıraya konur. */
@@ -27,8 +27,8 @@ export async function syncWidgets() {
   }
   const s = getState();
   const board = s.boards.find((b) => b.id === s.activeBoard) ?? s.boards[0];
-  const list = openGoals(s.boards);
-  const today = todaysGoal(s);
+  const list = dreams(s.boards);
+  const today = todaysDream(s);
   const key = JSON.stringify([new Date().toDateString(), today?.item.id, board, list.map((g) => [g.item.src, g.item.caption, g.goal.title, g.goal.affirmation, g.goal.steps.find((x) => !x.done)?.text])]);
   if (key === lastKey) return;
   busy = true;

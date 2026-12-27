@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { L } from './i18n';
-import { getState, openGoals, type GoalRef } from './store';
+import { dreams, getState, type GoalRef } from './store';
 
 /** Hedeflerden üretilen küçük hatırlatmalar; tamamı telefonda planlanır, sunucu yoktur */
 const web = Platform.OS === 'web';
@@ -16,7 +16,9 @@ function textFor(g: GoalRef, n: number): { title: string; body: string } {
   const next = g.goal.steps.find((s) => !s.done)?.text;
   const t = g.goal.title;
   const all: { title: string; body: string }[] = [
-    { title: t, body: L('Bu hedefin için bugün küçük bir adım attın mı?', 'Did you take a small step toward this today?') },
+    (g.goal as { photoOnly?: boolean }).photoOnly
+      ? { title: t, body: L('Hayalini bir an düşün: bugün ona bir adım yaklaş. ✨', 'Picture your dream for a moment: take one step closer today. ✨') }
+      : { title: t, body: L('Bu hedefin için bugün küçük bir adım attın mı?', 'Did you take a small step toward this today?') },
     ...(next ? [{ title: t, body: L(`Sıradaki adım: ${next}`, `Next step: ${next}`) }] : []),
     ...(g.goal.affirmation ? [{ title: t, body: g.goal.affirmation }] : []),
     ...(g.goal.why ? [{ title: L(`${t}: neden istiyordun?`, `${t}: why did you want it?`), body: g.goal.why.slice(0, 140) }] : []),
@@ -37,7 +39,7 @@ export async function askPermission(): Promise<boolean> {
 /** Hatırlatmalar açılınca hemen görülsün diye birkaç saniye sonra tek bir örnek bildirim */
 export async function sendSample(): Promise<void> {
   if (web) return;
-  const goals = openGoals(getState().boards);
+  const goals = dreams(getState().boards);
   const g = goals[Math.floor(Math.random() * Math.max(1, goals.length))];
   const content = g
     ? textFor(g, 0)
@@ -66,7 +68,7 @@ export function reschedule(): Promise<void> {
 async function plan() {
   await Notifications.cancelAllScheduledNotificationsAsync();
   const { notif, boards } = getState();
-  const goals = openGoals(boards);
+  const goals = dreams(boards);
   if (!notif.on || !goals.length || !(await Notifications.getPermissionsAsync()).granted) return;
   const from = notif.from * 60;
   const span = Math.max(30, notif.to * 60 - from);

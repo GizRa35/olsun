@@ -108,6 +108,26 @@ export function openGoals(boards: Board[]): GoalRef[] {
     board.items.flatMap((item) => (item.type === 'photo' && item.goal && item.goal.title && !item.goal.achievedAt ? [{ board, item, goal: item.goal }] : [])),
   );
 }
+/** Widget ve hatırlatmalar için: hedef kartı varsa onlar, yoksa panolardaki fotoğraflar (başlık: yazısı ya da pano adı) */
+export function dreams(boards: Board[]): GoalRef[] {
+  const goals = openGoals(boards);
+  if (goals.length) return goals;
+  return boards.flatMap((board) =>
+    board.items.flatMap((item) =>
+      item.type === 'photo'
+        ? [{ board, item, goal: { title: item.caption?.trim() || board.name || 'Olsun', why: '', steps: [], affirmation: '', photoOnly: true } as Goal & { photoOnly?: boolean } }]
+        : [],
+    ),
+  );
+}
+/** Bugünün hayali: hedef kartı varsa günün hedefi, yoksa güne göre dönüşümlü bir pano fotoğrafı */
+export function todaysDream(s: PersistedState): GoalRef | null {
+  const g = todaysGoal(s);
+  if (g) return g;
+  const list = dreams(s.boards);
+  if (!list.length) return null;
+  return list[Math.floor(new Date().setHours(12) / 86400000) % list.length];
+}
 /** Bugünün odak hedefi: kullanıcı seçtiyse o, yoksa güne göre dönüşümlü */
 export function todaysGoal(s: PersistedState): GoalRef | null {
   const list = openGoals(s.boards);
