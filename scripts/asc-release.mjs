@@ -141,23 +141,35 @@ try {
   console.log('Sürüm gönderime eklenemedi: ' + String(e).slice(0, 1500));
   if (!/already/i.test(String(e))) throw e;
 }
-// 5a2) Abonelikler (ilk abonelik grubu sürümle birlikte gönderilmeli)
+// 5a2) Abonelikler: grup sürümü ve abonelik sürümleri taslak gönderime öğe olarak eklenir (yeni Apple akışı)
 let subFail = 0;
+const tryGet = async (paths) => { for (const p of paths) { try { return { p, r: await api('GET', p) }; } catch (e) { console.log('  yok: ' + p + ' ' + String(e).slice(0, 120)); } } return null; };
+const addItem = async (rel, type, id, label) => {
+  try {
+    await api('POST', '/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: {
+      reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } }, [rel]: { data: { type, id } } } } });
+    console.log(`Gönderime eklendi: ${label} ✅`);
+  } catch (e) { if (/already/i.test(String(e))) console.log(`Zaten ekli: ${label}`); else { subFail++; console.log(`Eklenemedi ${label}: ${String(e).slice(0, 700)}`); } }
+};
 try {
   const groups = await api('GET', `/apps/${APP_ID}/subscriptionGroups?limit=10`);
   for (const g of groups.data) {
+    const gv = await tryGet([`/subscriptionGroups/${g.id}/subscriptionGroupVersions?limit=10`, `/subscriptionGroups/${g.id}/versions?limit=10`]);
+    const gvs = gv?.r?.data || [];
+    console.log('Grup sürümleri:', gvs.map((v) => `${v.id}:${v.attributes?.state}`).join(', ') || 'yok');
+    const gOpen = gvs.find((v) => ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'READY_FOR_REVIEW', 'REJECTED'].includes(v.attributes?.state));
+    if (gOpen) await addItem('subscriptionGroupVersion', 'subscriptionGroupVersions', gOpen.id, `abonelik grubu ${g.attributes.referenceName}`);
     const subsList = await api('GET', `/subscriptionGroups/${g.id}/subscriptions?limit=20`);
     for (const p of subsList.data) {
-      if (['READY_TO_SUBMIT', 'DEVELOPER_ACTION_NEEDED', 'REJECTED'].includes(p.attributes.state)) {
-        try {
-          await api('POST', '/subscriptionSubmissions', { data: { type: 'subscriptionSubmissions',
-            relationships: { subscription: { data: { type: 'subscriptions', id: p.id } } } } });
-          console.log(`Abonelik incelemeye eklendi: ${p.attributes.productId} ✅`);
-        } catch (e) { subFail++; console.log(`Abonelik eklenemedi ${p.attributes.productId}: ${String(e).slice(0, 600)}`); }
-      } else console.log(`Abonelik: ${p.attributes.productId} (durum: ${p.attributes.state})`);
+      const sv = await tryGet([`/subscriptions/${p.id}/subscriptionVersions?limit=10`, `/subscriptions/${p.id}/versions?limit=10`]);
+      const svs = sv?.r?.data || [];
+      console.log(`${p.attributes.productId} sürümleri:`, svs.map((v) => `${v.id}:${v.attributes?.state}`).join(', ') || 'yok');
+      const open = svs.find((v) => ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'READY_FOR_REVIEW', 'REJECTED'].includes(v.attributes?.state));
+      if (open) await addItem('subscriptionVersion', 'subscriptionVersions', open.id, `abonelik ${p.attributes.productId}`);
+      else { subFail++; console.log(`Gönderilecek abonelik sürümü yok: ${p.attributes.productId}`); }
     }
   }
-} catch (e) { console.log('Abonelikler okunamadı: ' + String(e).slice(0, 600)); }
+} catch (e) { subFail++; console.log('Abonelikler okunamadı: ' + String(e).slice(0, 600)); }
 if (subFail && process.env.REQUIRE_SUBS === '1') { console.log('Abonelikler eklenemediği için gönderilmedi; taslak bekliyor.'); process.exit(1); }
 await api('PATCH', `/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
 console.log(`Sürüm ${VERSION} Apple incelemesine gönderildi ✅`);
