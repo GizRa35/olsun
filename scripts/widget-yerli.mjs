@@ -17,7 +17,7 @@ for (const w of plug.widgets) {
   const src = `${first ? shared : 'import WidgetKit\nimport SwiftUI\n'}
 struct ${w.name}: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: ${JSON.stringify(w.name)}, provider: OlsunProvider(pano: ${w.name === 'OlsunPano'})) { entry in
+    StaticConfiguration(kind: ${JSON.stringify(w.name + 'Yerli')}, provider: OlsunProvider(pano: ${w.name === 'OlsunPano'})) { entry in
       OlsunView(entry: entry, pano: ${w.name === 'OlsunPano'})
     }
     .configurationDisplayName(${JSON.stringify(w.displayName)})

@@ -76,9 +76,11 @@ struct OlsunProvider: TimelineProvider {
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<OlsunEntry>) -> Void) {
+    // Bellek az: yalnız şimdiki girdi; sıradaki günün girdisinde (ya da 6 saat sonra) yeniden sorulur
     let list = entries()
-    let next = Calendar.current.date(byAdding: .hour, value: 6, to: list.last?.date ?? Date()) ?? Date()
-    completion(Timeline(entries: list, policy: .after(next)))
+    let now = list.first ?? placeholder(in: context)
+    let next = list.dropFirst().first?.date ?? Calendar.current.date(byAdding: .hour, value: 6, to: Date())!
+    completion(Timeline(entries: [now], policy: .after(next)))
   }
 }
 

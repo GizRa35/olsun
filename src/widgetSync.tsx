@@ -1,5 +1,6 @@
 import { Directory, File } from 'expo-file-system';
 import { widgetsDirectory } from 'expo-widgets';
+import ExpoWidgets from 'expo-widgets/build/ExpoWidgets';
 import { Platform } from 'react-native';
 
 import { captureNode } from './capture';
@@ -111,6 +112,8 @@ export async function syncWidgets() {
     if (timeline) HedefWidget.updateTimeline(timeline);
     else HedefWidget.updateSnapshot(snap ?? { empty });
     PanoWidget.updateSnapshot(panoProps);
+    // yerli widget'ların adı farklı (…Yerli); hepsini yenile
+    try { ExpoWidgets.reloadAllWidgets(); } catch {}
     old.forEach((f) => { try { f.delete(); } catch {} });
     lastKey = key;
     widgetStatus.step = 'tamam';
