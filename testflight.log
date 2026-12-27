@@ -1,0 +1,84 @@
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: Choose a certificate to revoke. Your account has reached the maximum number of certificates. To create a new one, you must choose a certificate to revoke. (in target 'ExpoWidgetsTarget' from project 'Olsun')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: Choose a certificate to revoke. Your account has reached the maximum number of certificates. To create a new one, you must choose a certificate to revoke. (in target 'Olsun' from project 'Olsun')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: No profiles for 'com.gizra35.olsun.widgets' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.gizra35.olsun.widgets'. (in target 'ExpoWidgetsTarget' from project 'Olsun')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: No profiles for 'com.gizra35.olsun' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.gizra35.olsun'. (in target 'Olsun' from project 'Olsun')
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 61561de4c46d9c58417e30e848f62254
+Build description path: /Users/runner/Library/Developer/Xcode/DerivedData/Olsun-amrfbfzuyjdqijdkqussqelyinpd/Build/Intermediates.noindex/ArchiveIntermediates/Olsun/IntermediateBuildFilesPath/XCBuildData/61561de4c46d9c58417e30e848f62254.xcbuilddata
+note: Run script build phase '[CP-User] Generate app.config for prebuilt Constants.manifest' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'EXConstants' from project 'Pods')
+note: Run script build phase '[CP-User] [Expo] Switch ExpoImageManipulator XCFramework for build configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoImageManipulator' from project 'Pods')
+note: Run script build phase '[CP-User] [Expo] Switch ExpoModulesCore XCFramework for build configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoModulesCore' from project 'Pods')
+note: Run script build phase '[CP-User] [Expo] Switch ExpoModulesWorklets XCFramework for build configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoModulesWorklets' from project 'Pods')
+note: Run script build phase '[CP-User] Build ExpoWidgets Bundle' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoWidgets' from project 'Pods')
+note: Run script build phase '[CP-User] Prepare ExpoWidgets Resources' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoWidgets' from project 'Pods')
+note: Run script build phase '[CP-User] [RNCore] Replace React Native Core for the right configuration, if needed' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'React-Core-prebuilt' from project 'Pods')
+note: Run script build phase '[CP-User] [Expo] Switch ExpoFileSystem XCFramework for build configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoFileSystem' from project 'Pods')
+note: Run script build phase '[CP-User] [RNDeps] Replace React Native Dependencies for the right configuration, if needed' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ReactNativeDependencies' from project 'Pods')
+note: Run script build phase '[CP-User] [Hermes] Replace Hermes for the right configuration, if needed' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'hermes-engine' from project 'Pods')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: Choose a certificate to revoke. Your account has reached the maximum number of certificates. To create a new one, you must choose a certificate to revoke. (in target 'Olsun' from project 'Olsun')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: No profiles for 'com.gizra35.olsun' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.gizra35.olsun'. (in target 'Olsun' from project 'Olsun')
+note: Run script build phase '[Expo] Configure project' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Olsun' from project 'Olsun')
+note: Run script build phase 'Bundle React Native code and images' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Olsun' from project 'Olsun')
+note: Run script build phase '[CP-User] [RNGoogleMobileAds] Configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Olsun' from project 'Olsun')
+note: Run script build phase '[CP-User] [Expo] Switch ExpoFont XCFramework for build configuration' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoFont' from project 'Pods')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: Choose a certificate to revoke. Your account has reached the maximum number of certificates. To create a new one, you must choose a certificate to revoke. (in target 'ExpoWidgetsTarget' from project 'Olsun')
+/Users/runner/work/olsun/olsun/ios/Olsun.xcodeproj: error: No profiles for 'com.gizra35.olsun.widgets' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.gizra35.olsun.widgets'. (in target 'ExpoWidgetsTarget' from project 'Olsun')
+note: Run script build phase '[CP-User] Build ExpoModulesJSI xcframework' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'ExpoModulesJSI' from project 'Pods')
+note: Run script build phase '[CP-User] [RN]Check FBReactNativeSpec' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'React-RCTFBReactNativeSpec' from project 'Pods')
+** ARCHIVE FAILED **
+
+
+The following build commands failed:
+	Archiving workspace Olsun with scheme Olsun
+(1 failure)
+--- geçici imza ile tekrar
+== Olsun.app
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.gizra35.olsun</string>
+	</array>
+== ExpoWidgetsTarget.appex
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.gizra35.olsun</string>
+	</array>
+2026-12-27 21:51:25.974 xcodebuild[26616:75613] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/Olsun_2026-12-27_21-51-25.971.xcdistributionlogs".
+2026-12-27 21:51:57.222 xcodebuild[26616:75613] Starting upload
+2026-12-27 21:51:58.086 xcodebuild[26616:76326] Progress 0%: Making copy of ‘Olsun.ipa’…
+2026-12-27 21:51:58.087 xcodebuild[26616:76326] Progress 0%: Making copy of ‘Olsun.ipa’…
+2026-12-27 21:51:58.089 xcodebuild[26616:76326] Progress 0%: Preparing to upload ‘Olsun.ipa’…
+2026-12-27 21:52:54.866 xcodebuild[26616:76326] Progress 0%: Analyzing package…
+2026-12-27 21:52:55.693 xcodebuild[26616:75688] Progress 0%: Sending analysis to App Store Connect…
+2026-12-27 21:52:56.759 xcodebuild[26616:75688] Progress 0%: Waiting for App Store Connect analysis response…
+2026-12-27 21:52:57.854 xcodebuild[26616:75688] Progress 0%: Waiting for App Store Connect analysis response…
+2026-12-27 21:53:44.792 xcodebuild[26616:75688] Progress 0%: Sending SPI analysis to App Store Connect…
+2026-12-27 21:53:45.919 xcodebuild[26616:75688] Progress 0%: Waiting for App Store Connect SPI analysis response…
+2026-12-27 21:53:47.048 xcodebuild[26616:75688] Progress 0%: Waiting for App Store Connect SPI analysis response…
+2026-12-27 21:54:02.463 xcodebuild[26616:75688] Progress 0%: Requesting upload instructions from App Store Connect…
+2026-12-27 21:54:03.323 xcodebuild[26616:75688] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-27 21:54:03.348 xcodebuild[26616:75688] Progress 0%: Preparing file for upload to App Store Connect…
+2026-12-27 21:54:03.353 xcodebuild[26616:75688] Progress 0%: Uploading to App Store Connect…
+2026-12-27 21:54:03.566 xcodebuild[26616:75688] Progress 17%: Uploading to App Store Connect…
+2026-12-27 21:54:03.567 xcodebuild[26616:75688] Progress 17%: Uploading to App Store Connect…
+2026-12-27 21:54:04.164 xcodebuild[26616:75688] Progress 17%: Completing upload…
+2026-12-27 21:54:05.208 xcodebuild[26616:90861] Progress 17%: Waiting for package to begin processing…
+2026-12-27 21:54:05.297 xcodebuild[26616:90861] Progress 17%: Uploaded package is processing.
+2026-12-27 21:54:05.306 xcodebuild[26616:90861] Progress 17%: Upload succeeded.
+warning: exportArchive App Store Connect Warning. SDK version issue. This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution.
+
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the ExpoImageManipulator.framework with the UUIDs [5DDB4F62-504D-3787-8CE9-D0495A5071EE]. Ensure that the archive's dSYM folder includes a DWARF file for ExpoImageManipulator.framework with the expected UUIDs.
+
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the React.framework with the UUIDs [750954ED-F27D-34E1-ABFF-67B10949D730]. Ensure that the archive's dSYM folder includes a DWARF file for React.framework with the expected UUIDs.
+
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the ReactNativeDependencies.framework with the UUIDs [76EBC8B2-984D-359D-B460-618AC9BC41C0]. Ensure that the archive's dSYM folder includes a DWARF file for ReactNativeDependencies.framework with the expected UUIDs.
+
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the SDWebImage.framework with the UUIDs [B34E0DD6-CE46-3A6D-B725-0AD14859CE75]. Ensure that the archive's dSYM folder includes a DWARF file for SDWebImage.framework with the expected UUIDs.
+
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the hermesvm.framework with the UUIDs [4FFF22FD-64C1-3133-AF6A-FB74C1DFFF6F]. Ensure that the archive's dSYM folder includes a DWARF file for hermesvm.framework with the expected UUIDs.
+
+Uploaded Olsun
+** EXPORT SUCCEEDED **
+
