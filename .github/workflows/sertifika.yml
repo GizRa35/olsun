@@ -27,10 +27,8 @@ jobs:
         run: printf '%s\n' "$ASC_KEY" > "$EXPO_ASC_API_KEY_PATH"
       - name: Apple anahtarının kimliğini bul
         run: node scripts/asc-find-key.mjs
-      - name: Sertifikalarnu göster
-        env:
-          ADD_EMAIL: ${{ github.event.inputs.add_email }}
-        run: node scripts/asc-status.mjs 2>&1 | tee durum.log
+      - name: Sertifikalar
+        run: SIL=$(cat sil.txt 2>/dev/null || echo 0) node scripts/asc-sertifika.mjs 2>&1 | tee durum.log
       - name: Sonucu sakla
         if: always()
         env:
