@@ -1,0 +1,73 @@
+2026-12-27 20:52:34.181 E  chronod[29337:296e1] [com.apple.duetexpertd.atx:timeline] ATXInfoTimelineDonationClient: Error reloading timeline for widget <CHSWidget: 0x105d21540; extensionIdentity: com.gizra35.olsun::com.gizra35.olsun.widgets; kind: OlsunHedef; family: systemMedium; intentHash: 0; act
+2026-12-27 20:53:30.428 Df ExpoWidgetsTarget[44828:296e0] [com.apple.xpc:connection] [0x105a2c180] invalidated because the client process (pid 29337) either cancelled the connection or exited
+2026-12-27 20:53:30.429 E  ExpoWidgetsTarget[44828:296e0] [com.apple.BoardServices:XPCErrors] [S:8] Error received: Connection invalidated.
+2026-12-27 20:53:30.453 Df chronod[29337:2b2ab] [com.apple.BoardServices:XPCErrors] [C:8d] Alloc XPCService:43644:com.gizra35.olsun.widgets:A5EF7C91-5D12-472C-8784-8589F232AE71
+2026-12-27 20:53:30.458 Df ExpoWidgetsTarget[44828:2b2c2] [com.apple.BoardServices:XPCErrors] [S:9] Alloc XPCServiceListener:44828:com.gizra35.olsun.widgets:A5EF7C91-5D12-472C-8784-8589F232AE71
+2026-12-27 20:53:30.462 Df ExpoWidgetsTarget[44828:2b2c2] [com.apple.xpc:connection] [0x105a2c180] activating connection: mach=false listener=false peer=true name=com.gizra35.olsun.widgets.peer[29337].0x105a2c180
+2026-12-27 20:53:30.499 Df ExpoWidgetsTarget[44828:296e0] [com.apple.chrono:timeline] Batch begin (ti-28866d) - locale: en_US (fixed en_US)
+2026-12-27 20:53:30.499 Df ExpoWidgetsTarget[44828:296e0] [com.apple.chrono:snapshot] intent = nil
+2026-12-27 20:53:30.500 Df ExpoWidgetsTarget[44828:296e0] [com.apple.chrono:snapshot] Request began for OlsunHedef:systemSmall:(noIntent) - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/tmp/com.apple.chrono/NSIRD_chronod_tg2GRg/systemSmal
+2026-12-27 20:53:30.511 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.511 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.515 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Archive deployment version: DeploymentVersion(base: SwiftUI.ArchivedViewInput.DeploymentVersion(rawValue: 4))
+2026-12-27 20:53:30.519 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.531 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.534 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.568 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.612 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:snapshot] Request ended for OlsunHedef:systemSmall:(noIntent) - success
+2026-12-27 20:53:30.612 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:timeline] Batch end (ti-28866d) - success
+2026-12-27 20:53:30.779 Df ExpoWidgetsTarget[44828:2b2c2] [com.apple.chrono:timeline] Batch begin (ti-623976) - locale: en_US (fixed en_US)
+2026-12-27 20:53:30.779 Df ExpoWidgetsTarget[44828:2b2c2] [com.apple.chrono:snapshot] intent = nil
+2026-12-27 20:53:30.779 Df ExpoWidgetsTarget[44828:2b2c2] [com.apple.chrono:snapshot] Request began for OlsunHedef:systemMedium:(noIntent) - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/tmp/com.apple.chrono/NSIRD_chronod_47vdfq/systemMed
+2026-12-27 20:53:30.780 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.780 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.781 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Archive deployment version: DeploymentVersion(base: SwiftUI.ArchivedViewInput.DeploymentVersion(rawValue: 4))
+2026-12-27 20:53:30.782 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.782 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.782 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.806 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.848 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:snapshot] Request ended for OlsunHedef:systemMedium:(noIntent) - success
+2026-12-27 20:53:30.848 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:timeline] Batch begin (ti-b46069) - locale: en_US (fixed en_US)
+2026-12-27 20:53:30.848 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:snapshot] intent = nil
+2026-12-27 20:53:30.848 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:snapshot] Request began for OlsunHedef:systemSmall:(noIntent) - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/tmp/com.apple.chrono/NSIRD_chronod_U5Knjw/systemSmal
+2026-12-27 20:53:30.849 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.849 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.850 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Archive deployment version: DeploymentVersion(base: SwiftUI.ArchivedViewInput.DeploymentVersion(rawValue: 4))
+2026-12-27 20:53:30.854 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.854 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:30.854 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:30.871 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:30.894 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:snapshot] Request ended for OlsunHedef:systemSmall:(noIntent) - success
+2026-12-27 20:53:30.894 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:timeline] Batch end (ti-b46069) - success
+2026-12-27 20:53:45.478 Df chronod[29337:2b2a9] [com.apple.chrono:timeline.store] [com.gizra35.olsun::com.gizra35.olsun.widgets:OlsunPano:systemSmall::176.67/176.67/30.03:(null)~(null)] on local Cache miss: Error Domain=NSCocoaErrorDomain Code=4 "The file “systemSmall----176.67w-176.67h-30.03r-yumRh
+2026-12-27 20:53:45.665 Df ExpoWidgetsTarget[44828:296e0] [com.apple.xpc:connection] [0x105a2c180] invalidated because the client process (pid 29337) either cancelled the connection or exited
+2026-12-27 20:53:45.666 E  ExpoWidgetsTarget[44828:296e0] [com.apple.BoardServices:XPCErrors] [S:9] Error received: Connection invalidated.
+2026-12-27 20:53:45.720 Df chronod[29337:2b2a9] [com.apple.BoardServices:XPCErrors] [C:90] Alloc XPCService:43644:com.gizra35.olsun.widgets:A5EF7C91-5D12-472C-8784-8589F232AE71
+2026-12-27 20:53:45.720 Df ExpoWidgetsTarget[44828:296e0] [com.apple.BoardServices:XPCErrors] [S:a] Alloc XPCServiceListener:44828:com.gizra35.olsun.widgets:A5EF7C91-5D12-472C-8784-8589F232AE71
+2026-12-27 20:53:45.720 Df ExpoWidgetsTarget[44828:296e0] [com.apple.xpc:connection] [0x105a2c180] activating connection: mach=false listener=false peer=true name=com.gizra35.olsun.widgets.peer[29337].0x105a2c180
+2026-12-27 20:53:45.726 Df ExpoWidgetsTarget[44828:2b9ae] [com.apple.chrono:timeline] Batch begin (ti-52c3a0) - locale: en_US (fixed en_US)
+2026-12-27 20:53:45.726 Df ExpoWidgetsTarget[44828:2b9ae] [com.apple.chrono:timeline] intent = nil
+2026-12-27 20:53:45.726 Df ExpoWidgetsTarget[44828:2b9ae] [com.apple.chrono:timeline] Request began for OlsunPano:systemSmall:(noIntent) - to archive: /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/tmp/com.apple.chrono/NSIRD_chronod_fmBV2S/systemSmall
+2026-12-27 20:53:45.727 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:45.727 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:45.729 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Archive deployment version: DeploymentVersion(base: SwiftUI.ArchivedViewInput.DeploymentVersion(rawValue: 4))
+2026-12-27 20:53:45.730 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:45.730 A  ExpoWidgetsTarget[44828:1ef72] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-12-27 20:53:45.730 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-12-27 20:53:45.772 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:widget] Supports content layers? true, archiveVersion=4
+2026-12-27 20:53:45.789 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:timeline] Request ended for OlsunPano:systemSmall:(noIntent) - success
+2026-12-27 20:53:45.790 Df ExpoWidgetsTarget[44828:1ef72] [com.apple.chrono:timeline] Batch end (ti-52c3a0) - success
+2026-12-27 20:53:45.806 E  chronod[29337:2b9b6] [com.apple.duetexpertd.atx:timeline] ATXInfoTimelineDonationClient: Error reloading timeline for widget <CHSWidget: 0x105d21000; extensionIdentity: com.gizra35.olsun::com.gizra35.olsun.widgets; kind: OlsunPano; family: systemSmall; intentHash: 0; activ
+OLSUN tur basladi
+OLSUN ekran pano
+OLSUN widget tamam file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Shared/AppGroup/FCE27972-CA9C-469C-AC8F-135111D5EF6E/ExpoWidgets/
+OLSUN widget tamam file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Shared/AppGroup/FCE27972-CA9C-469C-AC8F-135111D5EF6E/ExpoWidgets/
+OLSUN ekran kart
+OLSUN ekran duzenle
+OLSUN widget tamam file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Shared/AppGroup/FCE27972-CA9C-469C-AC8F-135111D5EF6E/ExpoWidgets/
+OLSUN ekran odak
+OLSUN ekran bugun
+OLSUN ekran basari
+OLSUN ekran ayar
+OLSUN ekran paylas
+OLSUN video tamam 63772 file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/6D1790E4-17EE-4E65-AC1B-089D0976FFE9/Library/Caches/olsun-tgfjpsy3my6bkbbr.mp4
