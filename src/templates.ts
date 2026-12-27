@@ -6,15 +6,18 @@ import { SCENE_AR } from './scenes';
 import { uid } from './store';
 import type { Board, Frame, Goal, Item, PhotoItem } from './types';
 
+/** Şablonlardaki yıl: Aralık'ta gelecek yıl, diğer aylarda bu yıl */
+const Y = new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0);
+
 type T2 = [string, string];
 export type Template = { id: string; name: T2; bg: string; layout: string; goals: string[]; tapes: string[]; stickers: string[]; frames?: Frame[]; pro?: boolean };
 
 export const TEMPLATES: Template[] = [
-  { id: 'y27', name: ['2027 Hedefleri', '2027 Goals'], bg: 'adacayi', layout: FREE, goals: ['deniz', 'ev', 'kosu', 'dukkan'], tapes: ['mercan', 'hardal'], stickers: ['yildiz', 'kiraz'], frames: ['polaroid'] },
+  { id: 'y27', name: [`${Y} Hedefleri`, `${Y} Goals`], bg: 'adacayi', layout: FREE, goals: ['deniz', 'ev', 'kosu', 'dukkan'], tapes: ['mercan', 'hardal'], stickers: ['yildiz', 'kiraz'], frames: ['polaroid'] },
   { id: 'kariyer', name: ['Kariyer', 'Career'], bg: 'gok', layout: FREE, goals: ['masa', 'sahne', 'mezun'], tapes: ['hardal', 'krem'], stickers: ['kahve', 'ok'], frames: ['print', 'polaroid', 'print'] },
   { id: 'seyahat', name: ['Seyahat', 'Travel'], bg: 'mantar', layout: FREE, goals: ['deniz', 'sehir', 'dag', 'araba'], tapes: ['gok', 'mercan'], stickers: ['ucak', 'valiz'], frames: ['pul', 'polaroid'] },
   { id: 'saglik', name: ['Sağlık', 'Health'], bg: 'hardal', layout: 'dort', goals: ['kosu', 'saglik', 'huzur', 'bahce'], tapes: ['yesil'], stickers: ['yaprak', 'gunes'] },
-  { id: 'izgara27', name: ['2027 Izgara', '2027 Grid'], bg: 'kagit', layout: 'alti', goals: ['ev', 'deniz', 'masa', 'aile', 'kosu', 'birikim'], tapes: [], stickers: ['kalp'] },
+  { id: 'izgara27', name: [`${Y} Izgara`, `${Y} Grid`], bg: 'kagit', layout: 'alti', goals: ['ev', 'deniz', 'masa', 'aile', 'kosu', 'birikim'], tapes: [], stickers: ['kalp'] },
   { id: 'ask', name: ['Aşk ve aile', 'Love & family'], bg: 'gul', layout: FREE, goals: ['ask', 'aile', 'patili'], tapes: ['krem', 'mercan'], stickers: ['kalp', 'cicek'], frames: ['polaroid', 'print'] },
   { id: 'ev', name: ['Ev', 'Home'], bg: 'kagit', layout: 'kapak', goals: ['ev', 'bahce', 'patili'], tapes: ['yesil'], stickers: ['anahtar'], pro: true },
   { id: 'ben', name: ['Kendime sözüm', 'Promise to me'], bg: 'lila', layout: FREE, goals: ['huzur', 'dil', 'kitap', 'muzik', 'bahce'], tapes: ['lila', 'pembe'], stickers: ['ay', 'isilti'], frames: ['kemer', 'polaroid'], pro: true },
@@ -70,6 +73,6 @@ export const emptyBoard = (): Board => ({ id: uid(), name: L('Yeni panom', 'My n
 
 /** İlk kurulumda seçilen hedeflerden pano kurar */
 export function boardFromGoals(ids: string[]): Board {
-  return buildBoard({ name: ['2027 benim yılım', '2027 is my year'], bg: 'adacayi', layout: FREE, goals: ids.slice(0, 6), tapes: ['mercan', 'hardal', 'gok'], stickers: ['kiraz', 'yildiz'], frames: ['polaroid'] });
+  return buildBoard({ name: [`${Y} benim yılım`, `${Y} is my year`], bg: 'adacayi', layout: FREE, goals: ids.slice(0, 6), tapes: ['mercan', 'hardal', 'gok'], stickers: ['kiraz', 'yildiz'], frames: ['polaroid'] });
 }
 export const goalsOf = (a: Area) => GOALS.filter((x) => x.area === a);
