@@ -31,7 +31,8 @@ const r = await api('GET', '/certificates?limit=200&fields[certificates]=name,ce
 const list = r.data.map((c) => ({ id: c.id, ...c.attributes }));
 for (const c of list) console.log(`${c.certificateType} | ${c.name} | ${c.displayName} | ${c.expirationDate} | ${c.id}`);
 if (process.env.SIL === '1') {
-  // Yalnız geliştirme sertifikaları; dağıtım sertifikasına dokunulmaz. En yenisi kalır.
-  const dev = list.filter((c) => /DEVELOPMENT/.test(c.certificateType)).sort((a, b) => b.expirationDate.localeCompare(a.expirationDate));
-  for (const c of dev.slice(1)) { await api('DELETE', `/certificates/${c.id}`); console.log('iptal edildi:', c.name, c.id); }
+  // Yalnız derleme makinesinin kendi oluşturduğu geliştirme sertifikaları ("Created via API").
+  // Dağıtım sertifikalarına ve Gizem'in kendi geliştirme sertifikasına dokunulmaz.
+  const dev = list.filter((c) => c.certificateType === 'DEVELOPMENT' && c.name === 'Apple Development: Created via API');
+  for (const c of dev) { await api('DELETE', `/certificates/${c.id}`); console.log('iptal edildi:', c.name, c.id); }
 }
