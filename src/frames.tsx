@@ -107,7 +107,7 @@ export function WidgetFrame({ item, next, wide, title, line }: { item: PhotoItem
   const day = Math.floor(new Date().setHours(12) / 86400000);
   const cap = item.caption || item.goal?.title || title || '';
   const big = item.goal?.affirmation || line || L(...WIDGET_LINES[day % WIDGET_LINES.length]);
-  const head = new Date().toLocaleDateString(L('tr-TR', 'en-US'), { day: 'numeric', month: 'long', weekday: 'long' });
+  const head = new Date().toLocaleDateString(L('tr-TR', 'en-US'), { day: 'numeric', month: 'long' });
   const h = 340;
   const w = wide ? 728 : 340;
   const max = wide ? 224 : 266;
