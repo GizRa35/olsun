@@ -94,7 +94,20 @@ export function CoverFrame({ board, w, outro, fit, seed }: { board: Board; w: nu
 }
 
 /** Widget görselleri: küçük (kare) ve geniş */
-export function WidgetFrame({ item, next, wide }: { item: PhotoItem; next: string; wide?: boolean }) {
+const WIDGET_LINES: [string, string][] = [
+  ['Bugün ona bir adım daha yaklaş.', 'Take one more step toward it today.'],
+  ['Olacak, çünkü sen istiyorsun.', 'It will happen, because you want it.'],
+  ['Hayal et. İnan. Başar.', 'Dream it. Believe it. Do it.'],
+  ['Küçük adımlar, büyük hayaller.', 'Small steps, big dreams.'],
+  ['Hak ediyorsun. Yolundasın.', 'You deserve it. You’re on your way.'],
+  ['Bugün, hayaline bir gün daha yakınsın.', 'Today you’re one day closer.'],
+  ['Gözünü ondan ayırma.', 'Keep your eyes on it.'],
+];
+export function WidgetFrame({ item, next, wide, title, line }: { item: PhotoItem; next: string; wide?: boolean; title?: string; line?: string }) {
+  const day = Math.floor(new Date().setHours(12) / 86400000);
+  const cap = item.caption || item.goal?.title || title || '';
+  const big = item.goal?.affirmation || line || L(...WIDGET_LINES[day % WIDGET_LINES.length]);
+  const head = new Date().toLocaleDateString(L('tr-TR', 'en-US'), { day: 'numeric', month: 'long', weekday: 'long' });
   const h = 340;
   const w = wide ? 728 : 340;
   const max = wide ? 224 : 266;
@@ -108,12 +121,14 @@ export function WidgetFrame({ item, next, wide }: { item: PhotoItem; next: strin
       <BoardBg bg="adacayi" w={w} h={h} />
       <View style={[{ position: 'absolute', left: wide ? 34 + (250 - p) / 2 : (w - p) / 2, top: (wide ? 26 : 24) + (218 - ih) / 2, width: p, height: ph, backgroundColor: '#fff', padding: 13, paddingBottom: 0, transform: [{ rotate: '-3deg' }] }, shadow(2)]}>
         <Picture src={item.src} style={{ width: iw, height: ih }} />
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 40, lineHeight: 60, paddingHorizontal: 12, textAlign: 'center', color: C.ink }}>{item.caption || item.goal?.title}</Text>
+        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 40, lineHeight: 60, paddingHorizontal: 12, textAlign: 'center', color: C.ink }}>{cap}</Text>
       </View>
       <View style={{ position: 'absolute', left: wide ? 100 : 110, top: 8 + (218 - ih) / 2, transform: [{ rotate: '-6deg' }] }}><TapeStrip id="mercan" w={118} h={32} /></View>
       {wide && (
-        <View style={{ position: 'absolute', left: 322, right: 30, top: 26, bottom: 26, justifyContent: 'center', gap: 14 }}>
-          <Text allowFontScaling={false} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 50, lineHeight: 54, color: C.ink }}>{item.goal?.affirmation || item.goal?.title}</Text>
+        <View style={{ position: 'absolute', left: 322, right: 30, top: 26, bottom: 26, justifyContent: 'center', gap: 12 }}>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 20, letterSpacing: 1.5, color: C.ink, opacity: 0.55 }}>{L('BUGÜNÜN HAYALİ', 'TODAY’S DREAM')} · {head}</Text>
+          {!!(title && title !== cap) && <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.bold, fontSize: 30, color: C.ink }}>{title}</Text>}
+          <Text allowFontScaling={false} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontFamily: F.hand, fontSize: 50, lineHeight: 54, color: C.ink }}>{big}</Text>
           {next ? <Text allowFontScaling={false} numberOfLines={2} style={{ fontFamily: F.bold, fontSize: 25, lineHeight: 32, color: C.ink }}>{L('Sıradaki: ', 'Next: ') + next}</Text> : null}
         </View>
       )}

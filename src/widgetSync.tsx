@@ -52,8 +52,8 @@ export async function syncWidgets() {
     const propsOf = async (g: GoalRef): Promise<WProps> => {
       const next = g.goal.steps.find((x) => !x.done)?.text ?? '';
       return {
-        small: await keep(<WidgetFrame item={g.item} next={next} />, 340, 340, 420),
-        wide: Platform.OS === 'ios' ? await keep(<WidgetFrame item={g.item} next={next} wide />, 728, 340, 760) : undefined,
+        small: await keep(<WidgetFrame item={g.item} next={next} title={g.goal.title} />, 340, 340, 420),
+        wide: Platform.OS === 'ios' ? await keep(<WidgetFrame item={g.item} next={next} title={g.goal.title} wide />, 728, 340, 760) : undefined,
         label: g.goal.title,
         url: `olsun://hedef/${g.board.id}/${g.item.id}`,
         empty: '',
