@@ -18,7 +18,7 @@ for (const w of plug.widgets) {
 struct ${w.name}: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: ${JSON.stringify(w.name)}, provider: OlsunProvider(pano: ${w.name === 'OlsunPano'})) { entry in
-      OlsunView(entry: entry)
+      OlsunView(entry: entry, pano: ${w.name === 'OlsunPano'})
     }
     .configurationDisplayName(${JSON.stringify(w.displayName)})
     .description(${JSON.stringify(w.description)})

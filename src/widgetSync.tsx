@@ -3,7 +3,7 @@ import { widgetsDirectory } from 'expo-widgets';
 import { Platform } from 'react-native';
 
 import { captureNode } from './capture';
-import { BoardWidgetFrame, WidgetFrame } from './frames';
+import { BoardWidgetFrame, PolaroidFrame, WidgetFrame, widgetLine } from './frames';
 import { say } from './deneme';
 import { L } from './i18n';
 import { dreams, getState, todaysDream, uid, type GoalRef } from './store';
@@ -49,14 +49,26 @@ export async function syncWidgets() {
       src.delete();
       return dst.uri;
     };
-    const propsOf = async (g: GoalRef): Promise<WProps> => {
-      const next = g.goal.steps.find((x) => !x.done)?.text ?? '';
+    type Texts = { cap: string; title: string; aff: string; next: string };
+    const textsOf = (g: GoalRef): Texts => ({
+      cap: g.item.caption || g.goal.title || '',
+      title: g.goal.title,
+      aff: (g.goal as { affirmation?: string }).affirmation ?? '',
+      next: g.goal.steps.find((x) => !x.done)?.text ?? '',
+    });
+    const propsOf = async (g: GoalRef): Promise<WProps & { t: Texts }> => {
+      const t = textsOf(g);
+      if (Platform.OS === 'ios') {
+        // iPhone: görselde yalnız polaroid; yazıları widget kendisi yazar (bazı telefonlarda görsele çizilen yazı kayboluyordu)
+        const pic = await keep(<PolaroidFrame item={g.item} />, 340, 340, 420);
+        return { small: pic, wide: pic, label: g.goal.title, url: `olsun://hedef/${g.board.id}/${g.item.id}`, empty: '', t };
+      }
       return {
-        small: await keep(<WidgetFrame item={g.item} next={next} title={g.goal.title} />, 340, 340, 420),
-        wide: Platform.OS === 'ios' ? await keep(<WidgetFrame item={g.item} next={next} title={g.goal.title} wide />, 728, 340, 760) : undefined,
+        small: await keep(<WidgetFrame item={g.item} next={t.next} title={g.goal.title} />, 340, 340, 420),
         label: g.goal.title,
         url: `olsun://hedef/${g.board.id}/${g.item.id}`,
         empty: '',
+        t,
       };
     };
     const empty = L('Olsun’u aç ve ilk hayalini as', 'Open Olsun and pin your first dream');
@@ -68,9 +80,9 @@ export async function syncWidgets() {
     if (today && Platform.OS === 'ios') {
       const start = list.findIndex((g) => g.item.id === today.item.id);
       const n = Math.min(4, list.length);
-      const made: WProps[] = [];
+      const made: (WProps & { t: Texts })[] = [];
       for (let i = 0; i < n; i++) made.push(await propsOf(list[(start + i) % list.length]));
-      timeline = Array.from({ length: Math.max(n, 5) }, (_, d) => {
+      const tl: { date: Date; props: WProps & { t: Texts } }[] = Array.from({ length: Math.max(n, 5) }, (_, d) => {
         const date = new Date();
         if (d) {
           date.setDate(date.getDate() + d);
@@ -78,8 +90,12 @@ export async function syncWidgets() {
         }
         return { date, props: made[d % n] };
       });
-      manifest.hedef = timeline.map((t) => ({ at: t.date.getTime(), small: name(t.props.small), wide: name(t.props.wide), url: t.props.url, label: t.props.label }));
-    } else if (today) snap = await propsOf(today);
+      timeline = tl.map(({ date, props: { t: _t, ...props } }) => ({ date, props }));
+      manifest.hedef = tl.map(({ date, props: p }) => ({
+        at: date.getTime(), small: name(p.small), wide: name(p.wide), url: p.url, label: p.label,
+        cap: p.t.cap, title: p.t.title, line: p.t.aff || widgetLine(date), next: p.t.next ? L('Sıradaki: ', 'Next: ') + p.t.next : '',
+      }));
+    } else if (today) { const { t: _t, ...p } = await propsOf(today); snap = p; }
     const panoProps: WProps = board
       ? { small: await keep(<BoardWidgetFrame board={board} />, 360, 380, 760), label: board.name, url: 'olsun://', empty }
       : { empty };

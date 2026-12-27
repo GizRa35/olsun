@@ -103,6 +103,25 @@ const WIDGET_LINES: [string, string][] = [
   ['Bugün, hayaline bir gün daha yakınsın.', 'Today you’re one day closer.'],
   ['Gözünü ondan ayırma.', 'Keep your eyes on it.'],
 ];
+/** iPhone widget'ı için yalnız polaroid (yazılar widget'ta iPhone'un kendisi tarafından yazılır) */
+export function PolaroidFrame({ item }: { item: PhotoItem }) {
+  const w = 340, h = 340;
+  const ar = item.ar ?? 1;
+  const iw = Math.max(150, Math.min(250, 250 * ar));
+  const ih = Math.min(250, Math.max(160, iw / ar));
+  const p = iw + 26;
+  const ph = ih + 50;
+  return (
+    <View style={{ width: w, height: h }}>
+      <BoardBg bg="adacayi" w={w} h={h} />
+      <View style={[{ position: 'absolute', left: (w - p) / 2, top: (h - ph) / 2 + 4, width: p, height: ph, backgroundColor: '#fff', padding: 13, transform: [{ rotate: '-3deg' }] }, shadow(2)]}>
+        <Picture src={item.src} style={{ width: iw, height: ih }} />
+      </View>
+      <View style={{ position: 'absolute', left: w / 2 - 59, top: (h - ph) / 2 - 10, transform: [{ rotate: '-6deg' }] }}><TapeStrip id="mercan" w={118} h={32} /></View>
+    </View>
+  );
+}
+export const widgetLine = (d: Date) => L(...WIDGET_LINES[Math.floor(new Date(d).setHours(12) / 86400000) % WIDGET_LINES.length]);
 export function WidgetFrame({ item, next, wide, title, line }: { item: PhotoItem; next: string; wide?: boolean; title?: string; line?: string }) {
   const day = Math.floor(new Date().setHours(12) / 86400000);
   const cap = item.caption || item.goal?.title || title || '';

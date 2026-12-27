@@ -10,7 +10,7 @@ enum OlsunStore {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
       .appendingPathComponent("ExpoWidgets", isDirectory: true)
   }
-  struct Item: Codable { var at: Double?; var small: String?; var wide: String?; var url: String?; var label: String? }
+  struct Item: Codable { var at: Double?; var small: String?; var wide: String?; var url: String?; var label: String?; var cap: String?; var title: String?; var line: String?; var next: String? }
   struct Manifest: Codable { var hedef: [Item]?; var pano: Item?; var empty: String? }
 
   // Sorun olursa widget'ın altında küçük bir ipucu: g = ortak klasör yok, l = liste yok, j = liste okunamadı, r = görsel açılamadı
@@ -85,39 +85,87 @@ struct OlsunProvider: TimelineProvider {
 struct OlsunView: View {
   @Environment(\.widgetFamily) var family
   let entry: OlsunEntry
+  var pano: Bool = false
   static let sage = Color(red: 0.749, green: 0.816, blue: 0.706)
   static let ink = Color(red: 0.141, green: 0.220, blue: 0.169)
+  static let tr = Locale.preferredLanguages.first?.hasPrefix("tr") == true
+
+  static func head(_ d: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: tr ? "tr_TR" : "en_US")
+    f.dateFormat = "d MMMM"
+    return (tr ? "BUGÜNÜN HAYALİ" : "TODAY’S DREAM") + " · " + f.string(from: d)
+  }
 
   var body: some View {
     let wide = family == .systemMedium
-    let name = wide ? (entry.item?.wide ?? entry.item?.small) : entry.item?.small
-    let img = OlsunStore.image(name, maxPixel: wide ? 760 : 420)
-    content(img)
-      .widgetURL(URL(string: entry.item?.url ?? "olsun://"))
-      .olsunBackground(Self.sage)
+    let item = entry.item
+    let name = wide ? (item?.wide ?? item?.small) : item?.small
+    let img = OlsunStore.image(name, maxPixel: pano && wide ? 760 : 420)
+    Group {
+      if let img, pano || item?.cap == nil && item?.line == nil {
+        // pano widget'ı (ve eski biçim): görsel tam dolu
+        Image(uiImage: img).resizable().scaledToFill()
+          .frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
+      } else if let img, let item {
+        if wide { medium(img, item) } else { small(img, item) }
+      } else {
+        fallback
+      }
+    }
+    .widgetURL(URL(string: entry.item?.url ?? "olsun://"))
+    .olsunBackground(Self.sage)
   }
 
-  @ViewBuilder
-  private func content(_ img: UIImage?) -> some View {
-    if let img {
-      Image(uiImage: img)
-        .resizable()
-        .scaledToFill()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-    } else {
-      VStack(spacing: 6) {
-        Text("✦").font(.system(size: 26, weight: .bold)).foregroundColor(Color(red: 0.957, green: 0.514, blue: 0.435))
-        Text(entry.empty)
-          .font(.system(size: 14, weight: .bold))
-          .foregroundColor(Self.ink)
-          .multilineTextAlignment(.center)
-        let w = entry.why.isEmpty ? (entry.item != nil ? "r" : "") : entry.why
-        if !w.isEmpty { Text(w).font(.system(size: 9)).foregroundColor(Self.ink.opacity(0.4)) }
+  private func small(_ img: UIImage, _ item: OlsunStore.Item) -> some View {
+    VStack(spacing: 2) {
+      Image(uiImage: img).resizable().scaledToFit()
+      if let cap = item.cap, !cap.isEmpty {
+        Text(cap)
+          .font(.system(size: 13, weight: .semibold, design: .rounded))
+          .foregroundColor(Self.ink).lineLimit(1).minimumScaleFactor(0.7)
       }
-      .padding(14)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    .padding(.horizontal, 8).padding(.vertical, 6)
+  }
+
+  private func medium(_ img: UIImage, _ item: OlsunStore.Item) -> some View {
+    HStack(spacing: 10) {
+      Image(uiImage: img).resizable().scaledToFit()
+      VStack(alignment: .leading, spacing: 5) {
+        Text(Self.head(entry.date))
+          .font(.system(size: 9.5, weight: .bold)).kerning(0.8)
+          .foregroundColor(Self.ink.opacity(0.55)).lineLimit(1).minimumScaleFactor(0.8)
+        if let t = item.title ?? item.cap, !t.isEmpty {
+          Text(t).font(.system(size: 14, weight: .bold, design: .rounded))
+            .foregroundColor(Self.ink).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        if let line = item.line, !line.isEmpty {
+          Text(line).font(.system(size: 17, weight: .medium, design: .serif)).italic()
+            .foregroundColor(Self.ink).lineLimit(3).minimumScaleFactor(0.7)
+        }
+        if let n = item.next, !n.isEmpty {
+          Text(n).font(.system(size: 10.5, weight: .semibold))
+            .foregroundColor(Self.ink.opacity(0.8)).lineLimit(2)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(.leading, 4).padding(.trailing, 14).padding(.vertical, 8)
+  }
+
+  private var fallback: some View {
+    VStack(spacing: 6) {
+      Text("✦").font(.system(size: 26, weight: .bold)).foregroundColor(Color(red: 0.957, green: 0.514, blue: 0.435))
+      Text(entry.empty)
+        .font(.system(size: 14, weight: .bold))
+        .foregroundColor(Self.ink)
+        .multilineTextAlignment(.center)
+      let w = entry.why.isEmpty ? (entry.item != nil ? "r" : "") : entry.why
+      if !w.isEmpty { Text(w).font(.system(size: 9)).foregroundColor(Self.ink.opacity(0.4)) }
+    }
+    .padding(14)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
 
