@@ -63,3 +63,13 @@ if (ADD_EMAIL) {
     console.log(`\n${ADD_EMAIL} "${internal.attributes.name}" grubuna eklendi ✅ (TestFlight daveti e-postayla gelir)`);
   }
 }
+
+// Mağaza sürümü ve inceleme durumu
+try {
+  const vs = await api('GET', `/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&limit=3`);
+  for (const v of vs.data) console.log(`Mağaza sürümü ${v.attributes.versionString}: ${v.attributes.appStoreState}`);
+  const rs = await api('GET', `/reviewSubmissions?filter[app]=${APP_ID}&limit=3`);
+  for (const r of rs.data) console.log(`Gönderim ${r.id.slice(0, 8)}: ${r.attributes.state} (${r.attributes.submittedDate || ''})`);
+  const subs = await api('GET', `/apps/${APP_ID}/subscriptionGroups?limit=5&include=subscriptions`);
+  for (const s of subs.included || []) console.log(`Abonelik ${s.attributes.productId}: ${s.attributes.state}`);
+} catch (e) { console.log('Mağaza durumu okunamadı: ' + String(e).slice(0, 400)); }
