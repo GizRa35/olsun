@@ -1,0 +1,23 @@
+=== Son yapılar ===
+Yapı 20 | 2026-12-27T13:55:17-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 19 | 2026-12-27T13:26:32-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 18 | 2026-12-27T12:03:34-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 17 | 2026-12-27T06:02:21-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 16 | 2026-12-27T05:37:15-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 15 | 2026-12-27T04:29:06-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 14 | 2026-12-27T03:58:15-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+Yapı 13 | 2026-12-27T03:41:56-08:00 |  | işlenme: VALID | dahili test: IN_BETA_TESTING | şifreleme beyanı: false
+
+=== App Store Connect kullanıcıları ===
+- ramazan.kaya1997@icloud.com | Ramazan Kaya | ADMIN
+- gizem_kiraz35@hotmail.com | Gizem Kiraz Kaya | ACCOUNT_HOLDER, ADMIN
+- o.kucukkaya@icloud.com | Ömer faruk Küçükkaya | APP_MANAGER, CUSTOMER_SUPPORT
+
+=== TestFlight grupları ===
+Grup: Ekip (dahili) → gizem_kiraz35@hotmail.com, ramazan.kaya1997@icloud.com
+Mağaza sürümü 1.0: READY_FOR_SALE
+Gönderim dc6e7c04: COMPLETE (2026-12-27T22:00:25.789Z)
+Gönderim 1c9e2460: COMPLETE (2026-12-27T21:57:23.339Z)
+Gönderim 773b82d6: COMPLETE (2026-12-27T12:42:34.043Z)
+Abonelik olsun_aylik: APPROVED
+Abonelik olsun_yillik: APPROVED
